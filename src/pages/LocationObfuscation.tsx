@@ -1,0 +1,250 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { MapPin, Clock, Settings, Download, Ghost } from "lucide-react";
+import dynamic from "next/dynamic";
+
+// Dynamically import the map component to avoid SSR issues
+const Map = dynamic(() => import("@/components/Map"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-full w-full flex items-center justify-center bg-gray-900">
+      <p className="text-gray-400">Loading map...</p>
+    </div>
+  ),
+});
+
+const LocationObfuscation = () => {
+  const [location, setLocation] = useState<string>("");
+  const [latitude, setLatitude] = useState<number | null>(null);
+  const [longitude, setLongitude] = useState<number | null>(null);
+  const [schedule, setSchedule] = useState<string>("30");
+  const [movement, setMovement] = useState<string>("walking");
+  const [preset, setPreset] = useState<string>("custom");
+
+  // Predefined presets
+  const presets = [
+    { name: "Home", lat: 37.7749, lng: -122.4194 },
+    { name: "Work", lat: 37.3382, lng: -121.8863 },
+    { name: "Random", lat: null, lng: null },
+  ];
+
+  // Update location when preset changes
+  useEffect(() => {
+    if (preset !== "custom") {
+      const selectedPreset = presets.find((p) => p.name === preset);
+      if (selectedPreset) {
+        if (selectedPreset.lat && selectedPreset.lng) {
+          setLatitude(selectedPreset.lat);
+          setLongitude(selectedPreset.lng);
+          setLocation(`${selectedPreset.lat}, ${selectedPreset.lng}`);
+        } else {
+          // Generate random coordinates
+          const randomLat = 37.0 + Math.random() * 10;
+          const randomLng = -122.0 + Math.random() * 10;
+          setLatitude(randomLat);
+          setLongitude(randomLng);
+          setLocation(`${randomLat}, ${randomLng}`);
+        }
+      }
+    }
+  }, [preset]);
+
+  // Handle custom location input
+  const handleLocationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setLocation(e.target.value);
+    setPreset("custom");
+  };
+
+  // Parse custom coordinates
+  const parseCoordinates = () => {
+    if (!location) return;
+    const [lat, lng] = location.split(",").map((coord) => parseFloat(coord.trim()));
+    if (!isNaN(lat) && !isNaN(lng)) {
+      setLatitude(lat);
+      setLongitude(lng);
+    }
+  };
+
+  // Generate configuration file
+  const generateConfig = () => {
+    if (latitude === null || longitude === null) return;
+    const config = {
+      locations: [
+        {
+          latitude,
+          longitude,
+          schedule: `${schedule} minutes`,
+          movement,
+        },
+      ],
+    };
+    const configString = JSON.stringify(config, null, 2);
+    const blob = new Blob([configString], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "shadowstep_config.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-900 text-gray-100 p-4 md:p-8">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex items-center gap-4 mb-8">
+          <Ghost className="h-10 w-10 text-indigo-400" />
+          <h1 className="text-3xl font-bold text-indigo-400">ShadowStep</h1>
+        </div>
+
+        <Tabs defaultValue="location" className="space-y-4">
+          <TabsList className="grid w-full grid-cols-3 bg-gray-800">
+            <TabsTrigger value="location" className="data-[state=active]:bg-indigo-600 data-[state=active]:text-white">
+              <MapPin className="h-4 w-4 mr-2" />
+              Location
+            </TabsTrigger>
+            <TabsTrigger value="schedule" className="data-[state=active]:bg-indigo-600 data-[state=active]:text-white">
+              <Clock className="h-4 w-4 mr-2" />
+              Schedule
+            </TabsTrigger>
+            <TabsTrigger value="settings" className="data-[state=active]:bg-indigo-600 data-[state=active]:text-white">
+              <Settings className="h-4 w-4 mr-2" />
+              Settings
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Location Tab */}
+          <TabsContent value="location">
+            <Card className="bg-gray-800 border-gray-700">
+              <CardHeader>
+                <CardTitle className="text-indigo-400">Set Mock Location</CardTitle>
+                <CardDescription className="text-gray-400">
+                  Enter a custom location or select a preset.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="preset" className="text-gray-300">Preset</Label>
+                    <select
+                      id="preset"
+                      value={preset}
+                      onChange={(e) => setPreset(e.target.value)}
+                      className="w-full p-2 bg-gray-700 border border-gray-600 rounded-md text-gray-100"
+                    >
+                      <option value="custom">Custom</option>
+                      {presets.map((preset) => (
+                        <option key={preset.name} value={preset.name}>
+                          {preset.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="location" className="text-gray-300">Custom Location</Label>
+                    <Input
+                      id="location"
+                      placeholder="e.g., 37.7749, -122.4194 or San Francisco"
+                      value={location}
+                      onChange={handleLocationChange}
+                      onBlur={parseCoordinates}
+                      className="bg-gray-700 border-gray-600 text-gray-100"
+                    />
+                  </div>
+                </div>
+
+                {/* Map */}
+                <div className="h-96 w-full rounded-lg overflow-hidden border border-gray-700">
+                  {latitude && longitude ? (
+                    <Map latitude={latitude} longitude={longitude} />
+                  ) : (
+                    <div className="h-full w-full flex flex-col items-center justify-center bg-gray-800">
+                      <Ghost className="h-16 w-16 text-indigo-400 mb-4" />
+                      <p className="text-gray-400">Enter a location to see the map</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Schedule Tab */}
+          <TabsContent value="schedule">
+            <Card className="bg-gray-800 border-gray-700">
+              <CardHeader>
+                <CardTitle className="text-indigo-400">Schedule Location Changes</CardTitle>
+                <CardDescription className="text-gray-400">
+                  Set how often the location should change.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="schedule" className="text-gray-300">Change Location Every</Label>
+                  <Input
+                    id="schedule"
+                    type="number"
+                    value={schedule}
+                    onChange={(e) => setSchedule(e.target.value)}
+                    min="1"
+                    className="w-32 bg-gray-700 border-gray-600 text-gray-100"
+                  />
+                  <span className="text-sm text-gray-400">minutes</span>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="movement" className="text-gray-300">Movement Simulation</Label>
+                  <select
+                    id="movement"
+                    value={movement}
+                    onChange={(e) => setMovement(e.target.value)}
+                    className="w-full p-2 bg-gray-700 border border-gray-600 rounded-md text-gray-100"
+                  >
+                    <option value="walking">Walking</option>
+                    <option value="driving">Driving</option>
+                    <option value="stationary">Stationary</option>
+                  </select>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Settings Tab */}
+          <TabsContent value="settings">
+            <Card className="bg-gray-800 border-gray-700">
+              <CardHeader>
+                <CardTitle className="text-indigo-400">Settings</CardTitle>
+                <CardDescription className="text-gray-400">
+                  Configure the companion app.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-medium text-gray-100">Export Configuration</h3>
+                    <p className="text-sm text-gray-400">
+                      Generate a config file for the companion app.
+                    </p>
+                  </div>
+                  <Button
+                    onClick={generateConfig}
+                    disabled={!latitude || !longitude}
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Export
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+};
+
+export default LocationObfuscation;

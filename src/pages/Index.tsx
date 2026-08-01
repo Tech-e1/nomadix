@@ -1,15 +1,29 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+"use client";
 
+import { Button } from "@/components/ui/button";
+import { Ghost, MapPin } from "lucide-react";
+import Link from "next/link";
 import { MadeWithDyad } from "@/components/made-with-dyad";
 
 const Index = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-gray-600">
-          Start building your amazing project here!
+    <div className="min-h-screen bg-gray-900 text-gray-100 flex flex-col items-center justify-center p-4">
+      <div className="text-center max-w-2xl">
+        <div className="flex items-center justify-center gap-4 mb-6">
+          <Ghost className="h-12 w-12 text-indigo-400" />
+          <h1 className="text-4xl font-bold text-indigo-400">ShadowStep</h1>
+        </div>
+        <p className="text-xl text-gray-400 mb-8">
+          Take control of your digital footprint with location obfuscation.
         </p>
+        <div className="space-y-4">
+          <Link href="/location-obfuscation">
+            <Button className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 text-lg">
+              <MapPin className="h-5 w-5 mr-2" />
+              Open Dashboard
+            </Button>
+          </Link>
+        </div>
       </div>
       <MadeWithDyad />
     </div>
