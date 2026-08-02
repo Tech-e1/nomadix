@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
-pnpm add @capacitor/core @capacitor/cli
-pnpm exec cap init
-pnpm exec cap add android
-pnpm install @capacitor/android           
+#pnpm add @capacitor/core @capacitor/cli
+#pnpm exec cap init
+#pnpm exec cap add android
+#pnpm install @capacitor/android           
 pnpm run build
 pnpm exec cap sync
 cd android
