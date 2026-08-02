@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MapPin, LocateFixed, Search } from "lucide-react";
 import { showError, showLoading, dismissToast } from "@/utils/toast";
-import Geocode from "react-geocode";
+import * as Geocode from "react-geocode";
 
 interface LocationSelectorProps {
   onLocationSelect: (lat: number, lng: number) => void;
