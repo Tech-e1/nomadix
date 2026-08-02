@@ -328,7 +328,7 @@ const LocationObfuscation = () => {
                   </div>
                 ) : (
                   <div className="text-center p-8">
-                    <Ghost className="h-16 w-16 text-indigo-400 mx-auto mb-4" />
+                    <NomadixLogo size="large" className="text-indigo-400 mx-auto mb-4 opacity-50" />
                     <p className="text-gray-400">No logs yet. Export a configuration to generate logs.</p>
                   </div>
                 )}
