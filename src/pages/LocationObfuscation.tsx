@@ -204,7 +204,7 @@ const LocationObfuscation = () => {
                     </Suspense>
                   ) : (
                     <div className="h-full w-full flex flex-col items-center justify-center bg-gray-800">
-                      <Ghost className="h-16 w-16 text-indigo-400 mb-4" />
+                      <NomadixLogo size="large" className="text-indigo-400 mb-4 opacity-50" />
                       <p className="text-gray-400">Enter a location to see the map</p>
                     </div>
                   )}
