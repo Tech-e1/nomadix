@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { MapPin, Clock, Settings, Download, Ghost } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { MapPin, Clock, Settings, Download, Ghost, List, Trash2 } from "lucide-react";
 
 // Dynamically import the map component to avoid SSR issues
 const Map = lazy(() => import("@/components/Map"));
@@ -18,6 +19,13 @@ const LocationObfuscation = () => {
   const [schedule, setSchedule] = useState<string>("30");
   const [movement, setMovement] = useState<string>("walking");
   const [preset, setPreset] = useState<string>("custom");
+  const [logs, setLogs] = useState<Array<{
+    timestamp: string;
+    latitude: number;
+    longitude: number;
+    schedule: string;
+    movement: string;
+  }>>([]);
 
   // Predefined presets
   const presets = [
@@ -84,6 +92,16 @@ const LocationObfuscation = () => {
         scheduleText = `${schedule} minutes`;
     }
     
+    // Add a log entry
+    const newLog = {
+      timestamp: new Date().toISOString(),
+      latitude,
+      longitude,
+      schedule: scheduleText,
+      movement,
+    };
+    setLogs([newLog, ...logs]);
+    
     const config = {
       locations: [
         {
@@ -93,6 +111,7 @@ const LocationObfuscation = () => {
           movement,
         },
       ],
+      logs: [newLog, ...logs],
     };
     const configString = JSON.stringify(config, null, 2);
     const blob = new Blob([configString], { type: "application/json" });
@@ -113,7 +132,7 @@ const LocationObfuscation = () => {
         </div>
 
         <Tabs defaultValue="location" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-3 bg-gray-800">
+          <TabsList className="grid w-full grid-cols-4 bg-gray-800">
             <TabsTrigger value="location" className="data-[state=active]:bg-indigo-600 data-[state=active]:text-white">
               <MapPin className="h-4 w-4 mr-2" />
               Location
@@ -121,6 +140,10 @@ const LocationObfuscation = () => {
             <TabsTrigger value="schedule" className="data-[state=active]:bg-indigo-600 data-[state=active]:text-white">
               <Clock className="h-4 w-4 mr-2" />
               Schedule
+            </TabsTrigger>
+            <TabsTrigger value="logs" className="data-[state=active]:bg-indigo-600 data-[state=active]:text-white">
+              <List className="h-4 w-4 mr-2" />
+              Logs
             </TabsTrigger>
             <TabsTrigger value="settings" className="data-[state=active]:bg-indigo-600 data-[state=active]:text-white">
               <Settings className="h-4 w-4 mr-2" />
@@ -226,6 +249,88 @@ const LocationObfuscation = () => {
                     <option value="stationary">Stationary</option>
                   </select>
                 </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Logs Tab */}
+          <TabsContent value="logs">
+            <Card className="bg-gray-800 border-gray-700">
+              <CardHeader>
+                <CardTitle className="text-indigo-400">Location Logs</CardTitle>
+                <CardDescription className="text-gray-400">
+                  View a history of mock locations that were applied.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {logs.length > 0 ? (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <Button
+                        onClick={() => setLogs([])}
+                        className="bg-red-600 hover:bg-red-700 text-white"
+                      >
+                        <Trash2 className="h-4 w-4 mr-2" />
+                        Clear Logs
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          const logsString = JSON.stringify(logs, null, 2);
+                          const blob = new Blob([logsString], { type: "application/json" });
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement("a");
+                          a.href = url;
+                          a.download = "shadowstep_logs.json";
+                          a.click();
+                          URL.revokeObjectURL(url);
+                        }}
+                        className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                      >
+                        <Download className="h-4 w-4 mr-2" />
+                        Export Logs
+                      </Button>
+                    </div>
+                    <div className="rounded-lg border border-gray-700 overflow-hidden">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="bg-gray-700">
+                            <TableHead className="text-gray-100">Timestamp</TableHead>
+                            <TableHead className="text-gray-100">Latitude</TableHead>
+                            <TableHead className="text-gray-100">Longitude</TableHead>
+                            <TableHead className="text-gray-100">Schedule</TableHead>
+                            <TableHead className="text-gray-100">Movement</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {logs.map((log, index) => (
+                            <TableRow key={index} className="border-gray-700">
+                              <TableCell className="text-gray-300">
+                                {new Date(log.timestamp).toLocaleString()}
+                              </TableCell>
+                              <TableCell className="text-gray-300">
+                                {log.latitude.toFixed(4)}
+                              </TableCell>
+                              <TableCell className="text-gray-300">
+                                {log.longitude.toFixed(4)}
+                              </TableCell>
+                              <TableCell className="text-gray-300">
+                                {log.schedule}
+                              </TableCell>
+                              <TableCell className="text-gray-300">
+                                {log.movement}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center p-8">
+                    <Ghost className="h-16 w-16 text-indigo-400 mx-auto mb-4" />
+                    <p className="text-gray-400">No logs yet. Export a configuration to generate logs.</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
