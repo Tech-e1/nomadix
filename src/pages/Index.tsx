@@ -1,24 +1,17 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Ghost, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { MadeWithDyad } from "@/components/made-with-dyad";
+import NomadixLogo from "@/components/NomadixLogo";
 
 const Index = () => {
   return (
     <div className="min-h-screen bg-gray-900 text-gray-100 flex flex-col items-center justify-center p-4">
       <div className="text-center max-w-2xl">
         <div className="flex items-center justify-center gap-4 mb-6">
-          <img
-            src="/nomadix-logo.png"
-            alt="Nomadix Logo"
-            className="h-12 w-12 object-contain"
-            onError={(e) => {
-              e.currentTarget.src = "/placeholder.svg";
-              e.currentTarget.className = "h-12 w-12 text-indigo-400";
-            }}
-          />
+          <NomadixLogo size="medium" />
           <h1 className="text-4xl font-bold text-indigo-400">Nomadix</h1>
         </div>
         <p className="text-xl text-gray-400 mb-8">

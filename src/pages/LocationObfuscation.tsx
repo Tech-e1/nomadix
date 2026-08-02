@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MapPin, Clock, Settings, Download, Ghost, List, Trash2 } from "lucide-react";
+import { MapPin, Clock, Settings, Download, List, Trash2 } from "lucide-react";
+import NomadixLogo from "@/components/NomadixLogo";
 
 // Dynamically import the map component to avoid SSR issues
 const Map = lazy(() => import("@/components/Map"));
@@ -127,15 +128,7 @@ const LocationObfuscation = () => {
     <div className="min-h-screen bg-gray-900 text-gray-100 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center gap-4 mb-8">
-          <img
-            src="/nomadix-logo.png"
-            alt="Nomadix Logo"
-            className="h-10 w-10 object-contain"
-            onError={(e) => {
-              e.currentTarget.src = "/placeholder.svg";
-              e.currentTarget.className = "h-10 w-10 text-indigo-400";
-            }}
-          />
+          <NomadixLogo size="small" />
           <h1 className="text-3xl font-bold text-indigo-400">Nomadix</h1>
         </div>
 
