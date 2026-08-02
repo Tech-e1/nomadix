@@ -6,19 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MapPin, LocateFixed, Search } from "lucide-react";
 import { showError, showLoading, dismissToast } from "@/utils/toast";
-import * as Geocode from "react-geocode";
+import axios from "axios";
 
 interface LocationSelectorProps {
   onLocationSelect: (lat: number, lng: number) => void;
   initialLocation?: { lat: number; lng: number };
 }
-
-// Initialize the geocoder
-Geocode.setDefaults({
-  key: "AIzaSyB41DRUbKWJHPxaFjMAwdrzWzbVKartNGg", // This is a placeholder API key
-  language: "en",
-  region: "us"
-});
 
 const LocationSelector = ({ onLocationSelect, initialLocation }: LocationSelectorProps) => {
   const [location, setLocation] = useState<string>("");
@@ -65,12 +58,19 @@ const LocationSelector = ({ onLocationSelect, initialLocation }: LocationSelecto
     const loadingToast = showLoading("Searching for location...");
 
     try {
-      const response = await Geocode.fromAddress(location);
-      const { lat, lng } = response.results[0].geometry.location;
-      setLatitude(lat);
-      setLongitude(lng);
-      onLocationSelect(lat, lng);
-      dismissToast(loadingToast);
+      const response = await axios.get(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`
+      );
+
+      if (response.data && response.data.length > 0) {
+        const { lat, lon } = response.data[0];
+        setLatitude(parseFloat(lat));
+        setLongitude(parseFloat(lon));
+        onLocationSelect(parseFloat(lat), parseFloat(lon));
+        dismissToast(loadingToast);
+      } else {
+        throw new Error("No results found");
+      }
     } catch (error) {
       dismissToast(loadingToast);
       showError("Could not find location. Please try a more specific address or coordinates.");
@@ -82,9 +82,13 @@ const LocationSelector = ({ onLocationSelect, initialLocation }: LocationSelecto
   // Reverse geocode coordinates to get location name
   const reverseGeocode = async (lat: number, lng: number) => {
     try {
-      const response = await Geocode.fromLatLng(`${lat}`, `${lng}`);
-      const address = response.results[0].formatted_address;
-      setLocation(address);
+      const response = await axios.get(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
+      );
+
+      if (response.data && response.data.display_name) {
+        setLocation(response.data.display_name);
+      }
     } catch (error) {
       console.error("Reverse geocoding failed:", error);
     }
