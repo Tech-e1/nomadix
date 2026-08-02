@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Nomadix</string>
+    <string name="title_activity_main">Nomadix</string>
+    <string name="package_name">com.teche.nomadix</string>
+    <string name="custom_url_scheme">com.teche.nomadix</string>
+</resources>
