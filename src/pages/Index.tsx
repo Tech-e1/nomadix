@@ -7,6 +7,23 @@ import NomadixLogo from "@/components/NomadixLogo";
 import { useEffect, useState } from 'react';
 import { MockLocationProvider } from '../plugins/mock-location-provider';
 
+interface MockPermissionResult {
+  hasMockPermission: boolean;
+  message?: string;
+}
+
+interface MockStatusResult {
+  isActive: boolean;
+  latitude?: number;
+  longitude?: number;
+}
+
+interface Status {
+  isActive: boolean;
+  latitude?: number;
+  longitude?: number;
+}
+
 const Index = () => {
   return (
     <div className="min-h-screen bg-gray-900 text-gray-100 flex flex-col items-center justify-center p-4">
@@ -21,7 +38,7 @@ const Index = () => {
         <div className="space-y-4">
           <Link to="/location-obfuscation">
             <Button className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 text-lg">
-              <MapPin className="h-5 w-5 mr-2" />
+              <MapPin className="h-5 w-2 mr-2" />
               Open Dashboard
             </Button>
           </Link>
@@ -32,13 +49,7 @@ const Index = () => {
   );
 };
 
-interface Status {
-  isActive: boolean;
-  latitude?: number;
-  longitude?: number;
-}
-
-function Index() {
+function MockLocationTester() {
   const [permission, setPermission] = useState<MockPermissionResult | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
 
@@ -112,23 +123,6 @@ function Index() {
       )}
     </div>
   );
-}
-
-export default Index;
-
-Add the interface import at the top:
-
-import { MockLocationProvider } from '../plugins/mock-location-provider';
-
-interface MockPermissionResult {
-  hasMockPermission: boolean;
-  message?: string;
-}
-
-interface MockStatusResult {
-  isActive: boolean;
-  latitude?: number;
-  longitude?: number;
 }
 
 export default Index;
