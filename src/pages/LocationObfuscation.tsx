@@ -92,22 +92,49 @@ const LocationObfuscation = () => {
       default:
         scheduleText = `${schedule} minutes`;
     }
-    
-    // Add a log entry
+
+    // Calculate a random point within 20 miles of the selected location
+    const earthRadius = 3959; // miles
+    const maxDistance = 20; // miles
+    const randomDistance = Math.random() * maxDistance;
+    const randomBearing = Math.random() * 360;
+
+    // Convert degrees to radians
+    const toRadians = (degrees: number) => degrees * (Math.PI / 180);
+    const toDegrees = (radians: number) => radians * (180 / Math.PI);
+
+    // Calculate new coordinates
+    const lat1 = toRadians(latitude);
+    const lon1 = toRadians(longitude);
+    const angularDistance = randomDistance / earthRadius;
+
+    const lat2 = Math.asin(
+      Math.sin(lat1) * Math.cos(angularDistance) +
+      Math.cos(lat1) * Math.sin(angularDistance) * Math.cos(toRadians(randomBearing))
+    );
+    const lon2 = lon1 + Math.atan2(
+      Math.sin(toRadians(randomBearing)) * Math.sin(angularDistance) * Math.cos(lat1),
+      Math.cos(angularDistance) - Math.sin(lat1) * Math.sin(lat2)
+    );
+
+    const newLatitude = toDegrees(lat2);
+    const newLongitude = toDegrees(lon2);
+
+    // Add a log entry with the new coordinates
     const newLog = {
       timestamp: new Date().toISOString(),
-      latitude,
-      longitude,
+      latitude: newLatitude,
+      longitude: newLongitude,
       schedule: scheduleText,
       movement,
     };
     setLogs([newLog, ...logs]);
-    
+
     const config = {
       locations: [
         {
-          latitude,
-          longitude,
+          latitude: newLatitude,
+          longitude: newLongitude,
           schedule: scheduleText,
           movement,
         },
@@ -219,10 +246,17 @@ const LocationObfuscation = () => {
               <CardHeader>
                 <CardTitle className="text-indigo-400">Schedule Location Changes</CardTitle>
                 <CardDescription className="text-gray-400">
-                  Set how often the location should change.
+                  Set how often the location should change and the starting point.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
+                <LocationSelector
+                  onLocationSelect={(lat, lng) => {
+                    setLatitude(lat);
+                    setLongitude(lng);
+                  }}
+                  initialLocation={latitude && longitude ? { lat: latitude, lng: longitude } : undefined}
+                />
                 <div className="space-y-2">
                   <Label htmlFor="schedule" className="text-gray-300">Change Location Every</Label>
                   <select
