@@ -36,6 +36,26 @@
     </application>
 
     <!-- Permissions -->
-
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.SET_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <!-- Required for Android 12+ to request exact alarms -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <!-- Required for Android 14+ to request approximate alarms -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="33" />
+
+    <!-- Required for Android 14+ to request exact alarms -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" android:usesPermissionFlags="neverForLocation" />
+
+    <!-- Required for Android 14+ to request approximate alarms -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:usesPermissionFlags="neverForLocation" />
+
 </manifest>

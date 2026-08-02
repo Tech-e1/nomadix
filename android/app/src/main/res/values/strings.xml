@@ -4,4 +4,9 @@
     <string name="title_activity_main">Nomadix</string>
     <string name="package_name">com.teche.nomadix</string>
     <string name="custom_url_scheme">com.teche.nomadix</string>
+
+    <!-- Permission request messages -->
+    <string name="location_permission_rationale">This app needs location permissions to obfuscate your location.</string>
+    <string name="mock_location_permission_rationale">This app needs mock location permissions to simulate location changes.</string>
+    <string name="alarm_permission_rationale">This app needs alarm permissions to schedule location updates.</string>
 </resources>
