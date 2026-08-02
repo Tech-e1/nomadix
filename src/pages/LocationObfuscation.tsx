@@ -7,10 +7,10 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MapPin, Clock, Settings, Download, List, Trash2, Play } from "lucide-react";
+import { MapPin, Clock, Settings, Download, List, Trash2, Play, CheckCircle } from "lucide-react";
 import NomadixLogo from "@/components/NomadixLogo";
 import LocationSelector from "@/components/LocationSelector";
-import { showSuccess } from "@/utils/toast";
+import { showSuccess, showError } from "@/utils/toast";
 
 // Dynamically import the map component to avoid SSR issues
 const Map = lazy(() => import("@/components/Map"));
@@ -29,6 +29,8 @@ const LocationObfuscation = () => {
     schedule: string;
     movement: string;
   }>>([]);
+  const [isObfuscating, setIsObfuscating] = useState<boolean>(false);
+  const [obfuscationActive, setObfuscationActive] = useState<boolean>(false);
 
   // Predefined presets
   const presets = [
@@ -71,6 +73,67 @@ const LocationObfuscation = () => {
     if (!isNaN(lat) && !isNaN(lng)) {
       setLatitude(lat);
       setLongitude(lng);
+    }
+  };
+
+  // Start obfuscation process
+  const startObfuscation = async () => {
+    if (!latitude || !longitude) {
+      showError("Please select a location first");
+      return;
+    }
+
+    setIsObfuscating(true);
+
+    try {
+      // Simulate obfuscation process
+      await new Promise(resolve => setTimeout(resolve, 2000));
+
+      // Calculate a random point within 20 miles of the selected location
+      const earthRadius = 3959; // miles
+      const maxDistance = 20; // miles
+      const randomDistance = Math.random() * maxDistance;
+      const randomBearing = Math.random() * 360;
+
+      // Convert degrees to radians
+      const toRadians = (degrees: number) => degrees * (Math.PI / 180);
+      const toDegrees = (radians: number) => radians * (180 / Math.PI);
+
+      // Calculate new coordinates
+      const lat1 = toRadians(latitude);
+      const lon1 = toRadians(longitude);
+      const angularDistance = randomDistance / earthRadius;
+
+      const lat2 = Math.asin(
+        Math.sin(lat1) * Math.cos(angularDistance) +
+        Math.cos(lat1) * Math.sin(angularDistance) * Math.cos(toRadians(randomBearing))
+      );
+      const lon2 = lon1 + Math.atan2(
+        Math.sin(toRadians(randomBearing)) * Math.sin(angularDistance) * Math.cos(lat1),
+        Math.cos(angularDistance) - Math.sin(lat1) * Math.sin(lat2)
+      );
+
+      const newLatitude = toDegrees(lat2);
+      const newLongitude = toDegrees(lon2);
+
+      // Add a log entry with the new coordinates
+      const newLog = {
+        timestamp: new Date().toISOString(),
+        latitude: newLatitude,
+        longitude: newLongitude,
+        schedule: schedule,
+        movement,
+      };
+      setLogs([newLog, ...logs]);
+
+      // In a real app, this would send the configuration to the device
+      // and start the obfuscation process
+      setObfuscationActive(true);
+      showSuccess("Location obfuscation started successfully!");
+    } catch (error) {
+      showError("Failed to start obfuscation. Please try again.");
+    } finally {
+      setIsObfuscating(false);
     }
   };
 
@@ -291,14 +354,31 @@ const LocationObfuscation = () => {
                 </div>
                 <div className="pt-4">
                   <Button
-                    onClick={generateConfig}
-                    disabled={!latitude || !longitude}
-                    className="bg-green-600 hover:bg-green-700 text-white w-full"
+                    onClick={startObfuscation}
+                    disabled={isObfuscating || !latitude || !longitude}
+                    className={`w-full ${obfuscationActive ? 'bg-green-600 hover:bg-green-700' : 'bg-indigo-600 hover:bg-indigo-700'} text-white`}
                   >
-                    <Play className="h-4 w-4 mr-2" />
-                    Start Schedule
+                    {isObfuscating ? (
+                      <span className="animate-spin">...</span>
+                    ) : obfuscationActive ? (
+                      <>
+                        <CheckCircle className="h-4 w-4 mr-2" />
+                        Obfuscation Active
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-4 w-4 mr-2" />
+                        Start Obfuscation
+                      </>
+                    )}
                   </Button>
                 </div>
+                {obfuscationActive && (
+                  <div className="mt-4 p-4 bg-green-900/20 border border-green-500 rounded-lg text-green-100">
+                    <p className="font-medium">Obfuscation is active!</p>
+                    <p className="text-sm">Your location is being obfuscated on your device.</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -378,7 +458,7 @@ const LocationObfuscation = () => {
                 ) : (
                   <div className="text-center p-8">
                     <NomadixLogo size="large" className="text-indigo-400 mx-auto mb-4 opacity-50" />
-                    <p className="text-gray-400">No logs yet. Export a configuration to generate logs.</p>
+                    <p className="text-gray-400">No logs yet. Start obfuscation to generate logs.</p>
                   </div>
                 )}
               </CardContent>
