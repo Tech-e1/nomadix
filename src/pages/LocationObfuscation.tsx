@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MapPin, Clock, Settings, Download, List, Trash2 } from "lucide-react";
+import { MapPin, Clock, Settings, Download, List, Trash2, Play } from "lucide-react";
 import NomadixLogo from "@/components/NomadixLogo";
 import LocationSelector from "@/components/LocationSelector";
 import { showSuccess } from "@/utils/toast";
@@ -288,6 +288,16 @@ const LocationObfuscation = () => {
                     <option value="driving">Driving</option>
                     <option value="stationary">Stationary</option>
                   </select>
+                </div>
+                <div className="pt-4">
+                  <Button
+                    onClick={generateConfig}
+                    disabled={!latitude || !longitude}
+                    className="bg-green-600 hover:bg-green-700 text-white w-full"
+                  >
+                    <Play className="h-4 w-4 mr-2" />
+                    Start Schedule
+                  </Button>
                 </div>
               </CardContent>
             </Card>
