@@ -1,0 +1,129 @@
+package com.teche.nomadix;
+
+import android.Manifest;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationManager;
+import android.location.Criteria;
+import android.os.Build;
+import android.os.SystemClock;
+
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+
+@CapacitorPlugin(
+    name = "MockLocationProvider",
+    permissions = {
+        @Permission(alias = "location", strings = {
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        })
+    }
+)
+public class MockLocationProviderPlugin extends Plugin {
+
+    private LocationManager locationManager;
+
+    @Override
+    public void load() {
+        locationManager = (LocationManager) getContext()
+            .getSystemService(Context.LOCATION_SERVICE);
+    }
+
+    private boolean hasLocationPermission() {
+        return getContext().checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+            == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @PluginMethod
+    public void setMockLocation(PluginCall call) {
+        Double lat = call.getDouble("latitude");
+        Double lon = call.getDouble("longitude");
+
+        if (lat == null || lon == null) {
+            call.reject("Must provide latitude and longitude");
+            return;
+        }
+
+        if (!hasLocationPermission()) {
+            call.reject("Location permission not granted. Please grant location permission first.");
+            return;
+        }
+
+        pushMockLocation(call, lat, lon);
+    }
+
+    private void pushMockLocation(PluginCall call, double lat, double lon) {
+        try {
+            String provider = LocationManager.GPS_PROVIDER;
+
+            locationManager.addTestProvider(
+                provider,
+                false, false, false, false,
+                true, true, true,
+                Criteria.POWER_LOW,
+                Criteria.ACCURACY_FINE
+            );
+            locationManager.setTestProviderEnabled(provider, true);
+
+            Location mock = new Location(provider);
+            mock.setLatitude(lat);
+            mock.setLongitude(lon);
+            mock.setAltitude(0.0);
+            mock.setAccuracy(5f);
+            mock.setTime(System.currentTimeMillis());
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+                mock.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
+            }
+
+            locationManager.setTestProviderLocation(provider, mock);
+
+            JSObject result = new JSObject();
+            result.put("success", true);
+            call.resolve(result);
+
+        } catch (SecurityException e) {
+            call.reject("Not selected as mock location app. Go to Developer Options > Select mock location app > choose this app.");
+        } catch (Exception e) {
+            call.reject("Error: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void clearMockLocation(PluginCall call) {
+        try {
+            locationManager.removeTestProvider(LocationManager.GPS_PROVIDER);
+            JSObject result = new JSObject();
+            result.put("success", true);
+            call.resolve(result);
+        } catch (Exception e) {
+            call.reject("Error clearing mock location: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void checkMockPermission(PluginCall call) {
+        try {
+            locationManager.addTestProvider(
+                "test_check",
+                false, false, false, false,
+                true, true, true, 0, 5
+            );
+            locationManager.removeTestProvider("test_check");
+
+            JSObject result = new JSObject();
+            result.put("hasMockPermission", true);
+            call.resolve(result);
+        } catch (SecurityException e) {
+            JSObject result = new JSObject();
+            result.put("hasMockPermission", false);
+            result.put("message", "Please select this app as 'Mock location app' in Developer Options");
+            call.resolve(result);
+        }
+    }
+}

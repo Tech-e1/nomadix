@@ -3,8 +3,9 @@
 import { Button } from "@/components/ui/button";
 import { MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
-import { MadeWithDyad } from "@/components/made-with-dyad";
 import NomadixLogo from "@/components/NomadixLogo";
+import { useEffect, useState } from 'react';
+import { MockLocationProvider } from '../plugins/mock-location-provider';
 
 const Index = () => {
   return (
@@ -30,5 +31,104 @@ const Index = () => {
     </div>
   );
 };
+
+interface Status {
+  isActive: boolean;
+  latitude?: number;
+  longitude?: number;
+}
+
+function Index() {
+  const [permission, setPermission] = useState<MockPermissionResult | null>(null);
+  const [status, setStatus] = useState<Status | null>(null);
+
+  useEffect(() => {
+    checkPermission();
+  }, []);
+
+  const checkPermission = async () => {
+    const result = await MockLocationProvider.checkMockPermission();
+    setPermission(result);
+    console.log('✅ Permission result:', result);
+  };
+
+  const startMock = async () => {
+    await MockLocationProvider.setMockLocation({
+      latitude: 40.7128,
+      longitude: -74.0060
+    });
+    const newStatus = await MockLocationProvider.getStatus();
+    setStatus(newStatus);
+    console.log('✅ Started mock location');
+  };
+
+  const stopMock = async () => {
+    await MockLocationProvider.clearMockLocation();
+    setStatus(null);
+    console.log('✅ Stopped mock location');
+  };
+
+  return (
+    <div style={{ padding: 20 }}>
+      <h1>Mock Location Tester</h1>
+      
+      <div style={{ marginBottom: 20 }}>
+        <h3>Permission Status:</h3>
+        {permission ? (
+          <p style={{ color: permission.hasMockPermission ? 'green' : 'red' }}>
+            {permission.hasMockPermission ? '✅ Granted' : '❌ Denied'}
+            {permission.message && <div>({permission.message})</div>}
+          </p>
+        ) : (
+          <button onClick={checkPermission}>Check Permission</button>
+        )}
+      </div>
+      
+      <div style={{ marginBottom: 20 }}>
+        <h3>Control:</h3>
+        <button 
+          onClick={startMock} 
+          disabled={!permission?.hasMockPermission}
+          style={{ marginRight: 10 }}
+        >
+          Start Mock Location
+        </button>
+        <button 
+          onClick={stopMock}
+          disabled={!status?.isActive}
+        >
+          Stop Mock Location
+        </button>
+      </div>
+      
+      {status && (
+        <div>
+          <h3>Status:</h3>
+          <p>Active: {status.isActive.toString()}</p>
+          {status.latitude && (
+            <p>Lat/Lon: {status.latitude}, {status.longitude}</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default Index;
+
+Add the interface import at the top:
+
+import { MockLocationProvider } from '../plugins/mock-location-provider';
+
+interface MockPermissionResult {
+  hasMockPermission: boolean;
+  message?: string;
+}
+
+interface MockStatusResult {
+  isActive: boolean;
+  latitude?: number;
+  longitude?: number;
+}
 
 export default Index;

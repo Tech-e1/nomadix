@@ -1,0 +1,226 @@
+package com.teche.nomadix;
+
+import android.Manifest;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationManager;
+import android.location.Criteria;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+
+@CapacitorPlugin(
+    name = "MockLocationProvider",
+    permissions = {
+        @Permission(alias = "location", strings = {
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        })
+    }
+)
+public class MockLocationProviderPlugin extends Plugin {
+
+    private LocationManager locationManager;
+    private Handler updateHandler;
+    private Runnable locationUpdater;
+    private volatile boolean isMockingActive = false;
+    private volatile double lastLat = 0;
+    private volatile double lastLon = 0;
+    private static final long UPDATE_INTERVAL_MS = 1000;
+    private static final String[] PROVIDERS_TO_SPOOF = {
+        LocationManager.GPS_PROVIDER,
+        LocationManager.NETWORK_PROVIDER
+    };
+
+    @Override
+    public void load() {
+        locationManager = (LocationManager) getContext()
+            .getSystemService(Context.LOCATION_SERVICE);
+        updateHandler = new Handler(Looper.getMainLooper());
+    }
+
+    // Lifecycle hook for cleanup - removed @Override since it's not in all Capacitor versions
+    public void onDestroy() {
+        clearMockLocationInternal();
+    }
+
+    private boolean hasLocationPermission() {
+        return getContext().checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+            == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @PluginMethod
+    public void setMockLocation(PluginCall call) {
+        Double lat = call.getDouble("latitude");
+        Double lon = call.getDouble("longitude");
+
+        if (lat == null || lon == null) {
+            call.reject("Must provide latitude and longitude");
+            return;
+        }
+
+        if (!hasLocationPermission()) {
+            call.reject("Location permission not granted. Please grant location permission first.");
+            return;
+        }
+
+        // Stop any existing mock updates first
+        clearMockLocationInternal();
+
+        lastLat = lat;
+        lastLon = lon;
+        isMockingActive = true;
+
+        // Start continuous background updates
+        startContinuousMockUpdates(lat, lon);
+
+        JSObject result = new JSObject();
+        result.put("success", true);
+        result.put("message", "Mock location started");
+        call.resolve(result);
+    }
+
+    private void startContinuousMockUpdates(double lat, double lon) {
+        locationUpdater = new Runnable() {
+            @Override
+            public void run() {
+                if (isMockingActive) {
+                    pushMockLocationOnce(lat, lon);
+                    updateHandler.postDelayed(this, UPDATE_INTERVAL_MS);
+                }
+            }
+        };
+        updateHandler.post(locationUpdater);
+    }
+
+    private void pushMockLocationOnce(double lat, double lon) {
+        for (String provider : PROVIDERS_TO_SPOOF) {
+            try {
+                registerProviderIfNeeded(provider);
+                
+                Location mock = createMockLocation(provider, lat, lon);
+                locationManager.setTestProviderLocation(provider, mock);
+            } catch (Exception e) {
+                // Log but don't fail entire operation if one provider fails
+                // Optionally add logging here
+            }
+        }
+    }
+
+    private void registerProviderIfNeeded(String provider) {
+        try {
+            if (!locationManager.isProviderEnabled(provider)) {
+                locationManager.addTestProvider(
+                    provider,
+                    false, false, false, false,
+                    true, true, true,
+                    Criteria.POWER_LOW,
+                    Criteria.ACCURACY_FINE
+                );
+                locationManager.setTestProviderEnabled(provider, true);
+            }
+        } catch (Exception e) {
+            // Provider already exists or couldn't be added
+        }
+    }
+
+    private Location createMockLocation(String provider, double lat, double lon) {
+        Location mock = new Location(provider);
+        mock.setLatitude(lat);
+        mock.setLongitude(lon);
+        mock.setAltitude(0.0);
+        mock.setAccuracy(5f);
+        mock.setTime(System.currentTimeMillis());
+        mock.setSpeed(0f);
+        mock.setBearing(0f);
+        
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+            mock.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
+        }
+        
+        return mock;
+    }
+
+    @PluginMethod
+    public void clearMockLocation(PluginCall call) {
+        clearMockLocationInternal();
+        
+        JSObject result = new JSObject();
+        result.put("success", true);
+        result.put("message", "Mock location stopped");
+        call.resolve(result);
+    }
+
+    private void clearMockLocationInternal() {
+        isMockingActive = false;
+        
+        // Stop the update loop
+        if (locationUpdater != null) {
+            updateHandler.removeCallbacks(locationUpdater);
+            locationUpdater = null;
+        }
+        
+        // Remove test providers
+        for (String provider : PROVIDERS_TO_SPOOF) {
+            try {
+                if (locationManager.getAllProviders().contains(provider)) {
+                    locationManager.removeTestProvider(provider);
+                }
+            } catch (Exception e) {
+                // Provider may not exist - that's fine
+            }
+        }
+        
+        lastLat = 0;
+        lastLon = 0;
+    }
+
+    @PluginMethod
+    public void checkMockPermission(PluginCall call) {
+        try {
+            locationManager.addTestProvider(
+                "test_check_provider",
+                false, false, false, false,
+                true, true, true,
+                Criteria.POWER_LOW,
+                Criteria.ACCURACY_FINE
+            );
+            locationManager.removeTestProvider("test_check_provider");
+
+            JSObject result = new JSObject();
+            result.put("hasMockPermission", true);
+            call.resolve(result);
+
+        } catch (SecurityException e) {
+            JSObject result = new JSObject();
+            result.put("hasMockPermission", false);
+            result.put("message", "Please select this app as 'Mock location app' in Developer Options");
+            call.resolve(result);
+        } catch (Exception e) {
+            JSObject result = new JSObject();
+            result.put("hasMockPermission", false);
+            result.put("message", "Error: " + e.getMessage());
+            call.resolve(result);
+        }
+    }
+
+    @PluginMethod
+    public void isMockingActive(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("isActive", isMockingActive);
+        if (isMockingActive) {
+            result.put("currentLat", lastLat);
+            result.put("currentLon", lastLon);
+        }
+        call.resolve(result);
+    }
+}
