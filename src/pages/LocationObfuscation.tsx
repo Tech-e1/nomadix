@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { MapPin, Clock, Settings, Download, List, Trash2 } from "lucide-react";
 import NomadixLogo from "@/components/NomadixLogo";
 import LocationSelector from "@/components/LocationSelector";
+import { showSuccess } from "@/utils/toast";
 
 // Dynamically import the map component to avoid SSR issues
 const Map = lazy(() => import("@/components/Map"));
@@ -150,6 +151,9 @@ const LocationObfuscation = () => {
     a.download = "shadowstep_config.json";
     a.click();
     URL.revokeObjectURL(url);
+
+    // Show success toast
+    showSuccess("Your schedule has been successfully stored and is now active!");
   };
 
   return (
