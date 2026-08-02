@@ -1,23 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MapPin, Clock, Settings, Download, Ghost } from "lucide-react";
-import dynamic from "next/dynamic";
 
 // Dynamically import the map component to avoid SSR issues
-const Map = dynamic(() => import("@/components/Map"), {
-  ssr: false,
-  loading: () => (
-    <div className="h-full w-full flex items-center justify-center bg-gray-900">
-      <p className="text-gray-400">Loading map...</p>
-    </div>
-  ),
-});
+const Map = lazy(() => import("@/components/Map"));
 
 const LocationObfuscation = () => {
   const [location, setLocation] = useState<string>("");
@@ -161,7 +153,13 @@ const LocationObfuscation = () => {
                 {/* Map */}
                 <div className="h-96 w-full rounded-lg overflow-hidden border border-gray-700">
                   {latitude && longitude ? (
-                    <Map latitude={latitude} longitude={longitude} />
+                    <Suspense fallback={(
+                      <div className="h-full w-full flex items-center justify-center bg-gray-900">
+                        <p className="text-gray-400">Loading map...</p>
+                      </div>
+                    )}>
+                      <Map latitude={latitude} longitude={longitude} />
+                    </Suspense>
                   ) : (
                     <div className="h-full w-full flex flex-col items-center justify-center bg-gray-800">
                       <Ghost className="h-16 w-16 text-indigo-400 mb-4" />
