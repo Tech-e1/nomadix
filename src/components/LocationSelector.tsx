@@ -14,9 +14,11 @@ interface LocationSelectorProps {
 }
 
 // Initialize the geocoder
-Geocode.setApiKey("AIzaSyB41DRUbKWJHPxaFjMAwdrzWzbVKartNGg"); // This is a placeholder API key
-Geocode.setLanguage("en");
-Geocode.setRegion("us");
+Geocode.setDefaults({
+  key: "AIzaSyB41DRUbKWJHPxaFjMAwdrzWzbVKartNGg", // This is a placeholder API key
+  language: "en",
+  region: "us"
+});
 
 const LocationSelector = ({ onLocationSelect, initialLocation }: LocationSelectorProps) => {
   const [location, setLocation] = useState<string>("");
