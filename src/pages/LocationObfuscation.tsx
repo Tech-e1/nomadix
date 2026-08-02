@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect, lazy, Suspense, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MapPin, Clock, Settings, Download, List, Trash2, Play, CheckCircle } from "lucide-react";
+import { MapPin, Clock, Settings, Download, List, Trash2, Play, CheckCircle, Upload } from "lucide-react";
 import NomadixLogo from "@/components/NomadixLogo";
 import LocationSelector from "@/components/LocationSelector";
 import { showSuccess, showError } from "@/utils/toast";
@@ -31,6 +31,7 @@ const LocationObfuscation = () => {
   }>>([]);
   const [isObfuscating, setIsObfuscating] = useState<boolean>(false);
   const [obfuscationActive, setObfuscationActive] = useState<boolean>(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Predefined presets
   const presets = [
@@ -217,6 +218,44 @@ const LocationObfuscation = () => {
 
     // Show success toast
     showSuccess("Your schedule has been successfully stored and is now active!");
+  };
+
+  // Import configuration file
+  const importConfig = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const config = JSON.parse(e.target?.result as string);
+        if (config.locations && config.locations.length > 0) {
+          const location = config.locations[0];
+          setLatitude(location.latitude);
+          setLongitude(location.longitude);
+          setSchedule(location.schedule);
+          setMovement(location.movement);
+          setLocation(`${location.latitude}, ${location.longitude}`);
+
+          // Update logs if they exist in the config
+          if (config.logs) {
+            setLogs(config.logs);
+          }
+
+          showSuccess("Configuration imported successfully!");
+        } else {
+          throw new Error("Invalid configuration file");
+        }
+      } catch (error) {
+        showError("Failed to import configuration. Please check the file format.");
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  // Trigger file input click
+  const triggerFileInput = () => {
+    fileInputRef.current?.click();
   };
 
   return (
@@ -490,6 +529,28 @@ const LocationObfuscation = () => {
                     <Download className="h-4 w-4 mr-2" />
                     Export
                   </Button>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-medium text-gray-100">Import Configuration</h3>
+                    <p className="text-sm text-gray-400">
+                      Import a previously saved configuration file.
+                    </p>
+                  </div>
+                  <Button
+                    onClick={triggerFileInput}
+                    className="bg-green-600 hover:bg-green-700 text-white"
+                  >
+                    <Upload className="h-4 w-4 mr-2" />
+                    Import
+                  </Button>
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={importConfig}
+                    accept=".json"
+                    className="hidden"
+                  />
                 </div>
               </CardContent>
             </Card>
