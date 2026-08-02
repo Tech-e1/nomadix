@@ -17,7 +17,7 @@ const Index = () => {
           Take control of your digital footprint with location obfuscation.
         </p>
         <div className="space-y-4">
-          <Link href="/location-obfuscation">
+          <Link to="/location-obfuscation">
             <Button className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 text-lg">
               <MapPin className="h-5 w-5 mr-2" />
               Open Dashboard
