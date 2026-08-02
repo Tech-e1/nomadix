@@ -13,7 +13,11 @@ const Index = () => {
           <img
             src="/nomadix-logo.png"
             alt="Nomadix Logo"
-            className="h-12 w-12"
+            className="h-12 w-12 object-contain"
+            onError={(e) => {
+              e.currentTarget.src = "/placeholder.svg";
+              e.currentTarget.className = "h-12 w-12 text-indigo-400";
+            }}
           />
           <h1 className="text-4xl font-bold text-indigo-400">Nomadix</h1>
         </div>

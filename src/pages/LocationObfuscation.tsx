@@ -130,7 +130,11 @@ const LocationObfuscation = () => {
           <img
             src="/nomadix-logo.png"
             alt="Nomadix Logo"
-            className="h-10 w-10"
+            className="h-10 w-10 object-contain"
+            onError={(e) => {
+              e.currentTarget.src = "/placeholder.svg";
+              e.currentTarget.className = "h-10 w-10 text-indigo-400";
+            }}
           />
           <h1 className="text-3xl font-bold text-indigo-400">Nomadix</h1>
         </div>
