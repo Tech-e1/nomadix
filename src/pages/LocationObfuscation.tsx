@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MapPin, Clock, Settings, Download, List, Trash2 } from "lucide-react";
 import NomadixLogo from "@/components/NomadixLogo";
+import LocationSelector from "@/components/LocationSelector";
 
 // Dynamically import the map component to avoid SSR issues
 const Map = lazy(() => import("@/components/Map"));
