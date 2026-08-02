@@ -66,12 +66,30 @@ const LocationObfuscation = () => {
   // Generate configuration file
   const generateConfig = () => {
     if (latitude === null || longitude === null) return;
+    let scheduleText = "";
+    switch (schedule) {
+      case "15":
+        scheduleText = "15 minutes";
+        break;
+      case "30":
+        scheduleText = "30 minutes";
+        break;
+      case "60":
+        scheduleText = "1 hour";
+        break;
+      case "1440":
+        scheduleText = "1 day";
+        break;
+      default:
+        scheduleText = `${schedule} minutes`;
+    }
+    
     const config = {
       locations: [
         {
           latitude,
           longitude,
-          schedule: `${schedule} minutes`,
+          schedule: scheduleText,
           movement,
         },
       ],
@@ -183,15 +201,17 @@ const LocationObfuscation = () => {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="schedule" className="text-gray-300">Change Location Every</Label>
-                  <Input
+                  <select
                     id="schedule"
-                    type="number"
                     value={schedule}
                     onChange={(e) => setSchedule(e.target.value)}
-                    min="1"
-                    className="w-32 bg-gray-700 border-gray-600 text-gray-100"
-                  />
-                  <span className="text-sm text-gray-400">minutes</span>
+                    className="w-full p-2 bg-gray-700 border border-gray-600 rounded-md text-gray-100"
+                  >
+                    <option value="15">15 minutes</option>
+                    <option value="30">30 minutes</option>
+                    <option value="60">1 hour</option>
+                    <option value="1440">1 day</option>
+                  </select>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="movement" className="text-gray-300">Movement Simulation</Label>
