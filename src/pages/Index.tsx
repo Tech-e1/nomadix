@@ -10,8 +10,12 @@ const Index = () => {
     <div className="min-h-screen bg-gray-900 text-gray-100 flex flex-col items-center justify-center p-4">
       <div className="text-center max-w-2xl">
         <div className="flex items-center justify-center gap-4 mb-6">
-          <Ghost className="h-12 w-12 text-indigo-400" />
-          <h1 className="text-4xl font-bold text-indigo-400">ShadowStep</h1>
+          <img
+            src="/nomadix-logo.png"
+            alt="Nomadix Logo"
+            className="h-12 w-12"
+          />
+          <h1 className="text-4xl font-bold text-indigo-400">Nomadix</h1>
         </div>
         <p className="text-xl text-gray-400 mb-8">
           Take control of your digital footprint with location obfuscation.

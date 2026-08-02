@@ -127,8 +127,12 @@ const LocationObfuscation = () => {
     <div className="min-h-screen bg-gray-900 text-gray-100 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center gap-4 mb-8">
-          <Ghost className="h-10 w-10 text-indigo-400" />
-          <h1 className="text-3xl font-bold text-indigo-400">ShadowStep</h1>
+          <img
+            src="/nomadix-logo.png"
+            alt="Nomadix Logo"
+            className="h-10 w-10"
+          />
+          <h1 className="text-3xl font-bold text-indigo-400">Nomadix</h1>
         </div>
 
         <Tabs defaultValue="location" className="space-y-4">
