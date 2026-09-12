@@ -44,10 +44,9 @@ const Index = () => {
           </Link>
         </div>
       </div>
-      <MadeWithDyad />
-    </div>
-  );
-};
+          </div>
+        );
+      };
 
 function MockLocationTester() {
   const [permission, setPermission] = useState<MockPermissionResult | null>(null);
