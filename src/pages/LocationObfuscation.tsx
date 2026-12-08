@@ -11,6 +11,7 @@ import { MapPin, Clock, Settings, Download, List, Trash2, Play, CheckCircle, Upl
 import NomadixLogo from "@/components/NomadixLogo";
 import LocationSelector from "@/components/LocationSelector";
 import { showSuccess, showError } from "@/utils/toast";
+import { MockLocationProvider } from "@/plugins/mock-location-provider";
 
 // Dynamically import the map component to avoid SSR issues
 const Map = lazy(() => import("@/components/Map"));
@@ -31,6 +32,7 @@ const LocationObfuscation = () => {
   }>>([]);
   const [isObfuscating, setIsObfuscating] = useState<boolean>(false);
   const [obfuscationActive, setObfuscationActive] = useState<boolean>(false);
+  const [testInterval, setTestInterval] = useState<NodeJS.Timeout | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Predefined presets
@@ -60,6 +62,77 @@ const LocationObfuscation = () => {
       }
     }
   }, [preset]);
+
+  // 15-second test interval: automatically changes location every 15 seconds
+  useEffect(() => {
+    if (schedule !== "15s" || !obfuscationActive || !latitude || !longitude) {
+      if (testInterval) {
+        clearInterval(testInterval);
+        setTestInterval(null);
+      }
+      return;
+    }
+
+    const generateRandomNearby = () => {
+      const earthRadius = 3959; // miles
+      const maxDistance = 5; // miles (smaller radius for frequent changes)
+      const randomDistance = Math.random() * maxDistance;
+      const randomBearing = Math.random() * 360;
+
+      const toRadians = (degrees: number) => degrees * (Math.PI / 180);
+      const toDegrees = (radians: number) => radians * (180 / Math.PI);
+
+      const lat1 = toRadians(latitude);
+      const lon1 = toRadians(longitude);
+      const angularDistance = randomDistance / earthRadius;
+
+      const lat2 = Math.asin(
+        Math.sin(lat1) * Math.cos(angularDistance) +
+        Math.cos(lat1) * Math.sin(angularDistance) * Math.cos(toRadians(randomBearing))
+      );
+      const lon2 = lon1 + Math.atan2(
+        Math.sin(toRadians(randomBearing)) * Math.sin(angularDistance) * Math.cos(lat1),
+        Math.cos(angularDistance) - Math.sin(lat1) * Math.sin(lat2)
+      );
+
+      return {
+        lat: toDegrees(lat2),
+        lng: toDegrees(lon2),
+      };
+    };
+
+    const interval = setInterval(async () => {
+      const { lat, lng } = generateRandomNearby();
+
+      setLatitude(lat);
+      setLongitude(lng);
+      setLocation(`${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+
+      // Send to device via Capacitor plugin
+      try {
+        await MockLocationProvider.setMockLocation({ latitude: lat, longitude: lng });
+      } catch (error) {
+        console.warn("Mock location not available on this platform:", error);
+      }
+
+      // Add log entry
+      const newLog = {
+        timestamp: new Date().toISOString(),
+        latitude: lat,
+        longitude: lng,
+        schedule: "15 seconds (test)",
+        movement,
+      };
+      setLogs((prev) => [newLog, ...prev]);
+    }, 15000);
+
+    setTestInterval(interval);
+
+    return () => {
+      clearInterval(interval);
+      setTestInterval(null);
+    };
+  }, [schedule, obfuscationActive, latitude, longitude, movement, testInterval]);
 
   // Handle custom location input
   const handleLocationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -372,6 +445,7 @@ const LocationObfuscation = () => {
                     onChange={(e) => setSchedule(e.target.value)}
                     className="w-full p-2 bg-gray-700 border border-gray-600 rounded-md text-gray-100"
                   >
+                    <option value="15s">15 seconds (test)</option>
                     <option value="15">15 minutes</option>
                     <option value="30">30 minutes</option>
                     <option value="60">1 hour</option>
