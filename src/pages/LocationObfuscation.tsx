@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MapPin, Clock, Settings, Download, List, Trash2, Play, CheckCircle, Upload, Search } from "lucide-react";
+import { MapPin, Clock, Settings, Download, List, Trash2, Play, CheckCircle, Upload, Search, RefreshCcw } from "lucide-react";
 import NomadixLogo from "@/components/NomadixLogo";
 import LocationSelector from "@/components/LocationSelector";
 import axios from "axios";
@@ -35,6 +35,8 @@ const LocationObfuscation = () => {
   const [obfuscationActive, setObfuscationActive] = useState<boolean>(false);
   const testIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const [isGeocoding, setIsGeocoding] = useState<boolean>(false);
+  const [hasMockPermission, setHasMockPermission] = useState<boolean | null>(null);
+  const [permissionMessage, setPermissionMessage] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Predefined presets
@@ -198,6 +200,21 @@ const LocationObfuscation = () => {
     }
   };
 
+  // Verify mock location permission on the device
+  const verifyMockLocation = async () => {
+    try {
+      const result = await MockLocationProvider.checkMockPermission();
+      setHasMockPermission(result.hasMockPermission);
+      setPermissionMessage(result.message || "");
+      return result.hasMockPermission;
+    } catch (error) {
+      setHasMockPermission(false);
+      setPermissionMessage("Failed to check mock location permission");
+      showError("Could not verify mock location permission on device");
+      return false;
+    }
+  };
+
   // Start obfuscation process
   const startObfuscation = async () => {
     if (!latitude || !longitude) {
@@ -247,6 +264,9 @@ const LocationObfuscation = () => {
         movement,
       };
       setLogs([newLog, ...logs]);
+
+      // Verify mock location permission on the device
+      await verifyMockLocation();
 
       // In a real app, this would send the configuration to the device
       // and start the obfuscation process
@@ -553,20 +573,44 @@ const LocationObfuscation = () => {
                   <div className="mt-4 p-4 bg-green-900/20 border border-green-500 rounded-lg text-green-100">
                     <p className="font-medium">Obfuscation is active!</p>
                     <p className="text-sm">Your location is being obfuscated on your device.</p>
-                    <Button
-                      onClick={() => {
-                        setObfuscationActive(false);
-                        if (testIntervalRef.current) {
-                          clearInterval(testIntervalRef.current);
-                          testIntervalRef.current = null;
-                        }
-                        showSuccess("Obfuscation stopped.");
-                      }}
-                      className="mt-3 bg-red-600 hover:bg-red-700 text-white"
-                    >
-                      <Trash2 className="h-4 w-4 mr-2" />
-                      Stop Obfuscation
-                    </Button>
+                    <div className="mt-3 p-3 bg-gray-800 border border-gray-700 rounded">
+                      <p className="text-xs font-medium text-gray-400 mb-1">Mock Location Status</p>
+                      <p className="text-sm text-gray-200">
+                        {latitude?.toFixed(4)}, {longitude?.toFixed(4)}
+                      </p>
+                      {hasMockPermission === null ? (
+                        <p className="text-xs text-yellow-400 mt-1">Permission not yet verified</p>
+                      ) : hasMockPermission ? (
+                        <p className="text-xs text-green-400 mt-1">Mock location permission: Granted</p>
+                      ) : (
+                        <p className="text-xs text-red-400 mt-1">
+                          Mock location permission: {permissionMessage || "Denied"}
+                        </p>
+                      )}
+                    </div>
+                    <div className="mt-3 flex gap-2">
+                      <Button
+                        onClick={verifyMockLocation}
+                        className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-sm"
+                      >
+                        <RefreshCcw className="h-4 w-4 mr-2" />
+                        Verify Permission
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          setObfuscationActive(false);
+                          if (testIntervalRef.current) {
+                            clearInterval(testIntervalRef.current);
+                            testIntervalRef.current = null;
+                          }
+                          showSuccess("Obfuscation stopped.");
+                        }}
+                        className="flex-1 bg-red-600 hover:bg-red-700 text-white text-sm"
+                      >
+                        <Trash2 className="h-4 w-4 mr-2" />
+                        Stop
+                      </Button>
+                    </div>
                   </div>
                 )}
               </CardContent>
