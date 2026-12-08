@@ -226,4 +226,33 @@ public class MockLocationProviderPlugin extends Plugin {
         }
         call.resolve(result);
     }
+
+    @PluginMethod
+    public void isLocationEnabled(PluginCall call) {
+        boolean enabled = locationManager != null && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+            || locationManager != null && locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
+        JSObject result = new JSObject();
+        result.put("enabled", enabled);
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void isMockLocationApp(PluginCall call) {
+        boolean isDefault = false;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                String mockApp = android.provider.Settings.Secure.getString(
+                    getContext().getContentResolver(),
+                    android.provider.Settings.Secure.ALLOW_MOCK_LOCATION
+                );
+                String packageName = getContext().getPackageName();
+                isDefault = packageName.equals(mockApp);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to check mock location app: " + e.getMessage());
+        }
+        JSObject result = new JSObject();
+        result.put("isDefaultMockApp", isDefault);
+        call.resolve(result);
+    }
 }
