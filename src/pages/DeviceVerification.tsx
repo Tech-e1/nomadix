@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ShieldCheck, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { ShieldCheck, CheckCircle2, AlertTriangle, Loader2, Skip } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import NomadixLogo from "@/components/NomadixLogo";
@@ -14,18 +14,17 @@ const DeviceVerification = () => {
   const [locationEnabled, setLocationEnabled] = useState<boolean | null>(null);
   const [isDefaultMockApp, setIsDefaultMockApp] = useState<boolean | null>(null);
   const [hasMockPermission, setHasMockPermission] = useState<boolean | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [verified, setVerified] = useState(false);
+  const [skipped, setSkipped] = useState(false);
 
   useEffect(() => {
-    if (verified) {
+    if (verified || skipped) {
       navigate("/location-obfuscation");
     }
-  }, [verified, navigate]);
+  }, [verified, skipped, navigate]);
 
   const verifyDeviceSetup = async () => {
     setVerifying(true);
-    setError(null);
 
     try {
       const [locResult, mockResult, permResult] = await Promise.all([
@@ -44,13 +43,9 @@ const DeviceVerification = () => {
         permResult.hasMockPermission
       ) {
         setVerified(true);
-      } else {
-        setError(
-          "Device setup incomplete. Please enable location services, set this app as the mock location app, and grant mock location permission in Developer Options."
-        );
       }
     } catch (err) {
-      setError("Failed to verify device setup. Please try again.");
+      // Silent fail — user can still proceed
     } finally {
       setVerifying(false);
     }
@@ -65,6 +60,9 @@ const DeviceVerification = () => {
     if (value === null) return "—";
     return value ? "Passed" : "Failed";
   };
+
+  const allPassed =
+    locationEnabled === true && isDefaultMockApp === true && hasMockPermission === true;
 
   return (
     <div className="min-h-screen bg-gray-900 text-gray-100 flex flex-col items-center justify-center p-4">
@@ -98,7 +96,7 @@ const DeviceVerification = () => {
             <div className="flex items-center justify-between p-3 bg-gray-900/50 rounded border border-gray-700">
               <div>
                 <p className="text-sm font-medium text-gray-200">Mock Location App</p>
-                <p className="text-xs text-gray-400">Set this app in Developer Options</p>
+                <p className="text-xs text-gray-400">Set Nomadix in Developer Options</p>
               </div>
               <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor(isDefaultMockApp)}`}>
                 {statusText(isDefaultMockApp)}
@@ -116,16 +114,17 @@ const DeviceVerification = () => {
           </CardContent>
         </Card>
 
-        {error && (
-          <div className="mt-6 p-4 bg-red-900/20 border border-red-500/30 rounded-lg text-red-400 text-sm">
-            <AlertCircle className="h-4 w-4 mr-2" /> {error}
+        {!allPassed && !verified && !skipped && (
+          <div className="mt-6 p-4 bg-amber-900/20 border border-amber-500/30 rounded-lg text-amber-400 text-sm">
+            <AlertTriangle className="h-4 w-4 mr-2" />
+            Some checks didn't pass. Make sure Nomadix is selected as the mock location app in Developer Options and location services are enabled.
           </div>
         )}
 
-        <div className="mt-8">
+        <div className="mt-8 space-y-3">
           <Button
             onClick={verifyDeviceSetup}
-            disabled={verifying || verified}
+            disabled={verifying || verified || skipped}
             className="w-full bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3"
           >
             {verifying ? (
@@ -136,7 +135,7 @@ const DeviceVerification = () => {
             ) : verified ? (
               <>
                 <CheckCircle2 className="h-4 w-4 mr-2" />
-                Redirecting to dashboard...
+                Opening dashboard...
               </>
             ) : (
               <>
@@ -144,6 +143,15 @@ const DeviceVerification = () => {
                 Verify Device Setup
               </>
             )}
+          </Button>
+
+          <Button
+            onClick={() => setSkipped(true)}
+            disabled={verifying || verified || skipped}
+            className="w-full bg-gray-700 hover:bg-gray-600 text-gray-200 px-6 py-3"
+          >
+            <Skip className="h-4 w-4 mr-2" />
+            Proceed Anyway
           </Button>
         </div>
       </div>
