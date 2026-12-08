@@ -32,7 +32,7 @@ const LocationObfuscation = () => {
   }>>([]);
   const [isObfuscating, setIsObfuscating] = useState<boolean>(false);
   const [obfuscationActive, setObfuscationActive] = useState<boolean>(false);
-  const [testInterval, setTestInterval] = useState<NodeJS.Timeout | null>(null);
+  const testIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Predefined presets
@@ -72,11 +72,13 @@ const LocationObfuscation = () => {
 
   // 15-second test interval: automatically changes location every 15 seconds
   useEffect(() => {
+    // Clear any existing interval
+    if (testIntervalRef.current) {
+      clearInterval(testIntervalRef.current);
+      testIntervalRef.current = null;
+    }
+
     if (schedule !== "15s" || !obfuscationActive) {
-      if (testInterval) {
-        clearInterval(testInterval);
-        setTestInterval(null);
-      }
       return;
     }
 
@@ -136,13 +138,13 @@ const LocationObfuscation = () => {
       setLogs((prev) => [newLog, ...prev]);
     }, 15000);
 
-    setTestInterval(interval);
+    testIntervalRef.current = interval;
 
     return () => {
       clearInterval(interval);
-      setTestInterval(null);
+      testIntervalRef.current = null;
     };
-  }, [schedule, obfuscationActive, movement, testInterval]);
+  }, [schedule, obfuscationActive, movement]);
 
   // Handle custom location input
   const handleLocationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
