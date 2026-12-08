@@ -79,25 +79,47 @@ public class MockLocationProviderPlugin extends Plugin {
             return;
         }
 
-        if (!hasLocationPermission()) {
-            Log.w(TAG, "Rejecting: no location permission");
-            call.reject("Location permission not granted");
-            return;
-        }
-
         clearMockLocationInternal();
 
         lastLat = lat;
         lastLon = lon;
         isMockingActive = true;
 
+        boolean success = false;
+        for (String provider : PROVIDERS_TO_SPOOF) {
+            try {
+                registerProviderIfNeeded(provider);
+                Location mock = new Location(provider);
+                mock.setLatitude(lat);
+                mock.setLongitude(lon);
+                mock.setAltitude(0.0);
+                mock.setAccuracy(5f);
+                mock.setTime(System.currentTimeMillis());
+                mock.setSpeed(0f);
+                mock.setBearing(0f);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+                    mock.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
+                }
+                locationManager.setTestProviderLocation(provider, mock);
+                success = true;
+                Log.d(TAG, "OK - " + provider + " updated");
+            } catch (SecurityException e) {
+                Log.e(TAG, "SecurityException for " + provider + ": " + e.getMessage());
+            } catch (Exception e) {
+                Log.e(TAG, "FAIL - " + provider + ": " + e.getMessage());
+            }
+        }
+
         startContinuousUpdates(lat, lon);
 
         JSObject result = new JSObject();
-        result.put("success", true);
-        call.resolve(result);
-        
-        Log.d(TAG, "setMockLocation resolved successfully");
+        result.put("success", success);
+        if (success) {
+            call.resolve(result);
+            Log.d(TAG, "setMockLocation resolved successfully");
+        } else {
+            call.reject("Failed to set mock location. Ensure Nomadix is set as mock location app in Developer Options and location permission is granted.");
+        }
     }
 
     private void startContinuousUpdates(double lat, double lon) {
