@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ShieldCheck, CheckCircle2, AlertTriangle, Loader2, Skip } from "lucide-react";
+import { ShieldCheck, CheckCircle2, AlertTriangle, Loader2, ArrowRight } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import NomadixLogo from "@/components/NomadixLogo";
@@ -150,7 +150,7 @@ const DeviceVerification = () => {
             disabled={verifying || verified || skipped}
             className="w-full bg-gray-700 hover:bg-gray-600 text-gray-200 px-6 py-3"
           >
-            <Skip className="h-4 w-4 mr-2" />
+            <ArrowRight className="h-4 w-4 mr-2" />
             Proceed Anyway
           </Button>
         </div>
