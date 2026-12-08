@@ -37,8 +37,6 @@ const LocationObfuscation = () => {
   const [isGeocoding, setIsGeocoding] = useState<boolean>(false);
   const [hasMockPermission, setHasMockPermission] = useState<boolean | null>(null);
   const [permissionMessage, setPermissionMessage] = useState<string>("");
-  const [locationEnabled, setLocationEnabled] = useState<boolean | null>(null);
-  const [isDefaultMockApp, setIsDefaultMockApp] = useState<boolean | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Predefined presets
@@ -214,35 +212,6 @@ const LocationObfuscation = () => {
       setPermissionMessage("Failed to check mock location permission");
       showError("Could not verify mock location permission on device");
       return false;
-    }
-  };
-
-  // Verify full device setup: location services, mock location app, permission
-  const verifyDeviceSetup = async () => {
-    try {
-      const [locResult, mockResult, permResult] = await Promise.all([
-        MockLocationProvider.isLocationEnabled(),
-        MockLocationProvider.isMockLocationApp(),
-        MockLocationProvider.checkMockPermission(),
-      ]);
-
-      setLocationEnabled(locResult.enabled);
-      setIsDefaultMockApp(mockResult.isDefaultMockApp);
-      setHasMockPermission(permResult.hasMockPermission);
-      setPermissionMessage(permResult.message || "");
-
-      return {
-        locationEnabled: locResult.enabled,
-        isDefaultMockApp: mockResult.isDefaultMockApp,
-        hasMockPermission: permResult.hasMockPermission,
-      };
-    } catch (error) {
-      setLocationEnabled(false);
-      setIsDefaultMockApp(false);
-      setHasMockPermission(false);
-      setPermissionMessage("Failed to verify device setup");
-      showError("Could not verify device setup");
-      return null;
     }
   };
 
@@ -512,64 +481,6 @@ const LocationObfuscation = () => {
                     </div>
                   </div>
                 </div>
-
-                {/* Device Requirements */}
-                <Card className="bg-gray-800 border-gray-700">
-                  <CardHeader>
-                    <CardTitle className="text-indigo-400">Device Requirements</CardTitle>
-                    <CardDescription className="text-gray-400">
-                      Verify Android location and mock location setup.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div className="flex items-center justify-between p-3 bg-gray-900/50 rounded border border-gray-700">
-                      <div>
-                        <p className="text-sm font-medium text-gray-200">Location Services</p>
-                        <p className="text-xs text-gray-400">Must be enabled in Android Settings</p>
-                      </div>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        locationEnabled === null ? 'bg-gray-700 text-gray-400' :
-                        locationEnabled ? 'bg-green-900/50 text-green-400' :
-                        'bg-red-900/50 text-red-400'
-                      }`}>
-                        {locationEnabled === null ? '—' : locationEnabled ? 'Enabled' : 'Disabled'}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-gray-900/50 rounded border border-gray-700">
-                      <div>
-                        <p className="text-sm font-medium text-gray-200">Mock Location App</p>
-                        <p className="text-xs text-gray-400">Set this app in Developer Options</p>
-                      </div>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        isDefaultMockApp === null ? 'bg-gray-700 text-gray-400' :
-                        isDefaultMockApp ? 'bg-green-900/50 text-green-400' :
-                        'bg-red-900/50 text-red-400'
-                      }`}>
-                        {isDefaultMockApp === null ? '—' : isDefaultMockApp ? 'Set' : 'Not Set'}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-gray-900/50 rounded border border-gray-700">
-                      <div>
-                        <p className="text-sm font-medium text-gray-200">Mock Location Permission</p>
-                        <p className="text-xs text-gray-400">ACCESS_MOCK_LOCATION granted</p>
-                      </div>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        hasMockPermission === null ? 'bg-gray-700 text-gray-400' :
-                        hasMockPermission ? 'bg-green-900/50 text-green-400' :
-                        'bg-red-900/50 text-red-400'
-                      }`}>
-                        {hasMockPermission === null ? '—' : hasMockPermission ? 'Granted' : 'Denied'}
-                      </span>
-                    </div>
-                    <Button
-                      onClick={verifyDeviceSetup}
-                      className="w-full bg-indigo-600 hover:bg-indigo-700 text-white"
-                    >
-                      <RefreshCcw className="h-4 w-4 mr-2" />
-                      Verify Device Setup
-                    </Button>
-                  </CardContent>
-                </Card>
 
                 {/* Map */}
                 <div className="h-96 w-full rounded-lg overflow-hidden border border-gray-700">
