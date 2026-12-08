@@ -264,6 +264,41 @@ public class MockLocationProviderPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void getRealLocation(PluginCall call) {
+        Location realLocation = null;
+
+        // Try GPS provider first (most accurate), then network
+        if (locationManager != null) {
+            if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                try {
+                    realLocation = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+                } catch (SecurityException e) {
+                    Log.e(TAG, "GPS permission denied: " + e.getMessage());
+                }
+            }
+            if (realLocation == null && locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                try {
+                    realLocation = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+                } catch (SecurityException e) {
+                    Log.e(TAG, "Network permission denied: " + e.getMessage());
+                }
+            }
+        }
+
+        JSObject result = new JSObject();
+        if (realLocation != null) {
+            result.put("latitude", realLocation.getLatitude());
+            result.put("longitude", realLocation.getLongitude());
+            result.put("accuracy", realLocation.getAccuracy());
+            result.put("provider", realLocation.getProvider());
+            call.resolve(result);
+        } else {
+            result.put("error", "No real location available. Enable location services and wait for a GPS fix.");
+            call.reject("No real location available");
+        }
+    }
+
+    @PluginMethod
     public void isMockLocationApp(PluginCall call) {
         boolean isDefault = false;
         try {

@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MapPin, Clock, Settings, Download, List, Trash2, Play, CheckCircle, Upload, Search, RefreshCcw } from "lucide-react";
+import { MapPin, Clock, Settings, Download, List, Trash2, Play, CheckCircle, Upload, Search, RefreshCcw, Target } from "lucide-react";
 import NomadixLogo from "@/components/NomadixLogo";
 import LocationSelector from "@/components/LocationSelector";
 import axios from "axios";
@@ -37,7 +37,24 @@ const LocationObfuscation = () => {
   const [isGeocoding, setIsGeocoding] = useState<boolean>(false);
   const [hasMockPermission, setHasMockPermission] = useState<boolean | null>(null);
   const [permissionMessage, setPermissionMessage] = useState<string>("");
+  const [realLocation, setRealLocation] = useState<{ latitude: number; longitude: number; accuracy: number; provider: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Persist logs to localStorage so they survive app recalls
+  useEffect(() => {
+    const saved = localStorage.getItem("nomadix_logs");
+    if (saved) {
+      try {
+        setLogs(JSON.parse(saved));
+      } catch (e) {
+        // ignore corrupt data
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("nomadix_logs", JSON.stringify(logs));
+  }, [logs]);
 
   // Predefined presets
   const presets = [
@@ -286,6 +303,24 @@ const LocationObfuscation = () => {
       showError("Failed to start obfuscation. Please try again.");
     } finally {
       setIsObfuscating(false);
+    }
+  };
+
+  // Stop obfuscation and confirm real GPS location
+  const stopObfuscation = async () => {
+    setObfuscationActive(false);
+    if (testIntervalRef.current) {
+      clearInterval(testIntervalRef.current);
+      testIntervalRef.current = null;
+    }
+
+    try {
+      const result = await MockLocationProvider.getRealLocation();
+      setRealLocation(result);
+      showSuccess("Obfuscation stopped. Your real location has been confirmed below.");
+    } catch (error) {
+      setRealLocation(null);
+      showSuccess("Obfuscation stopped. Could not retrieve real GPS location.");
     }
   };
 
@@ -607,20 +642,29 @@ const LocationObfuscation = () => {
                         Verify Permission
                       </Button>
                       <Button
-                        onClick={() => {
-                          setObfuscationActive(false);
-                          if (testIntervalRef.current) {
-                            clearInterval(testIntervalRef.current);
-                            testIntervalRef.current = null;
-                          }
-                          showSuccess("Obfuscation stopped.");
-                        }}
+                        onClick={stopObfuscation}
                         className="flex-1 bg-red-600 hover:bg-red-700 text-white text-sm"
                       >
                         <Trash2 className="h-4 w-4 mr-2" />
                         Stop
                       </Button>
                     </div>
+
+                    {realLocation && (
+                      <div className="mt-4 p-4 bg-blue-900/20 border border-blue-500 rounded-lg text-blue-100">
+                        <p className="font-medium text-blue-400 flex items-center gap-2">
+                          <Target className="h-4 w-4" />
+                          Real GPS Location Confirmed
+                        </p>
+                        <p className="text-sm text-blue-200 mt-1">
+                          {realLocation.latitude.toFixed(6)}, {realLocation.longitude.toFixed(6)}
+                        </p>
+                        <p className="text-xs text-blue-300 mt-1">
+                          Provider: {realLocation.provider} &bull; Accuracy: ±{Math.round(realLocation.accuracy)}m
+                        </p>
+                      </div>
+                    )}
+
                   </div>
                 )}
               </CardContent>

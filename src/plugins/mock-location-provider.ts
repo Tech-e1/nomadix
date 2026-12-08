@@ -10,12 +10,20 @@ export interface MockPermissionResult {
   message?: string;
 }
 
+export interface RealLocationResult {
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+  provider: string;
+}
+
 export interface MockLocationProviderPlugin {
   setMockLocation(options: SetMockLocationOptions): Promise<{ success: boolean }>;
   clearMockLocation(): Promise<{ success: boolean }>;
   checkMockPermission(): Promise<MockPermissionResult>;
   isLocationEnabled(): Promise<{ enabled: boolean }>;
   isMockLocationApp(): Promise<{ isDefaultMockApp: boolean }>;
+  getRealLocation(): Promise<RealLocationResult>;
 }
 
 export const MockLocationProvider = registerPlugin<MockLocationProviderPlugin>('MockLocationProvider');
