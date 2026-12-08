@@ -59,7 +59,12 @@ const LocationSelector = ({ onLocationSelect, initialLocation }: LocationSelecto
 
     try {
       const response = await axios.get(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`,
+        {
+          headers: {
+            "User-Agent": "Nomadix/1.0 (location-obfuscation-app)",
+          },
+        }
       );
 
       if (response.data && response.data.length > 0) {
@@ -83,7 +88,12 @@ const LocationSelector = ({ onLocationSelect, initialLocation }: LocationSelecto
   const reverseGeocode = async (lat: number, lng: number) => {
     try {
       const response = await axios.get(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`,
+        {
+          headers: {
+            "User-Agent": "Nomadix/1.0 (location-obfuscation-app)",
+          },
+        }
       );
 
       if (response.data && response.data.display_name) {
