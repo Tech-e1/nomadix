@@ -7,9 +7,10 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MapPin, Clock, Settings, Download, List, Trash2, Play, CheckCircle, Upload } from "lucide-react";
+import { MapPin, Clock, Settings, Download, List, Trash2, Play, CheckCircle, Upload, Search } from "lucide-react";
 import NomadixLogo from "@/components/NomadixLogo";
 import LocationSelector from "@/components/LocationSelector";
+import axios from "axios";
 import { showSuccess, showError } from "@/utils/toast";
 import { MockLocationProvider } from "@/plugins/mock-location-provider";
 
@@ -33,6 +34,7 @@ const LocationObfuscation = () => {
   const [isObfuscating, setIsObfuscating] = useState<boolean>(false);
   const [obfuscationActive, setObfuscationActive] = useState<boolean>(false);
   const testIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const [isGeocoding, setIsGeocoding] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Predefined presets
@@ -152,13 +154,47 @@ const LocationObfuscation = () => {
     setPreset("custom");
   };
 
-  // Parse custom coordinates
-  const parseCoordinates = () => {
+  // Parse custom coordinates or geocode a location name
+  const parseCoordinates = async () => {
     if (!location) return;
-    const [lat, lng] = location.split(",").map((coord) => parseFloat(coord.trim()));
-    if (!isNaN(lat) && !isNaN(lng)) {
-      setLatitude(lat);
-      setLongitude(lng);
+
+    // Check if input is coordinates
+    const coordRegex = /^[-+]?([1-8]?\d(\.\d+)?|90(\.0+)?),\s*[-+]?(180(\.0+)?|((1[0-7]\d)|([1-9]?\d))(\.\d+)?)$/;
+    if (coordRegex.test(location)) {
+      const [lat, lng] = location.split(",").map((coord) => parseFloat(coord.trim()));
+      if (!isNaN(lat) && !isNaN(lng)) {
+        setLatitude(lat);
+        setLongitude(lng);
+        return;
+      }
+    }
+
+    // Geocode location name via Nominatim
+    setIsGeocoding(true);
+    try {
+      const response = await axios.get(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`,
+        {
+          headers: {
+            "User-Agent": "Nomadix/1.0 (location-obfuscation-app)",
+          },
+        }
+      );
+
+      if (response.data && response.data.length > 0) {
+        const { lat, lon } = response.data[0];
+        const latitudeVal = parseFloat(lat);
+        const longitudeVal = parseFloat(lon);
+        setLatitude(latitudeVal);
+        setLongitude(longitudeVal);
+        setLocation(`${latitudeVal}, ${longitudeVal}`);
+      } else {
+        showError("Could not find location. Please try coordinates or a more specific name.");
+      }
+    } catch (error) {
+      showError("Geocoding failed. Please try entering coordinates instead.");
+    } finally {
+      setIsGeocoding(false);
     }
   };
 
@@ -400,14 +436,29 @@ const LocationObfuscation = () => {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="location" className="text-gray-300">Custom Location</Label>
-                    <Input
-                      id="location"
-                      placeholder="e.g., 37.7749, -122.4194 or San Francisco"
-                      value={location}
-                      onChange={handleLocationChange}
-                      onBlur={parseCoordinates}
-                      className="bg-gray-700 border-gray-600 text-gray-100"
-                    />
+                    <div className="flex gap-2">
+                      <Input
+                        id="location"
+                        placeholder="e.g., 37.7749, -122.4194 or San Francisco"
+                        value={location}
+                        onChange={handleLocationChange}
+                        onBlur={parseCoordinates}
+                        onKeyDown={(e) => e.key === "Enter" && parseCoordinates()}
+                        className="flex-1 bg-gray-700 border-gray-600 text-gray-100"
+                      />
+                      <Button
+                        type="button"
+                        onClick={parseCoordinates}
+                        disabled={isGeocoding}
+                        className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                      >
+                        {isGeocoding ? (
+                          <span className="animate-spin">...</span>
+                        ) : (
+                          <Search className="h-4 w-4" />
+                        )}
+                      </Button>
+                    </div>
                   </div>
                 </div>
 
