@@ -145,16 +145,21 @@ public class MockLocationProviderPlugin extends Plugin {
 
     private void registerProviderIfNeeded(String provider) {
         try {
-            if (!locationManager.isProviderEnabled(provider)) {
-                locationManager.addTestProvider(
-                    provider, false, false, false, false,
-                    true, true, true, Criteria.POWER_LOW, Criteria.ACCURACY_FINE
-                );
-                locationManager.setTestProviderEnabled(provider, true);
-                Log.d(TAG, "Registered: " + provider);
-            }
+            // Always register the test provider so setTestProviderLocation works
+            // even when GPS/Network is already enabled on the device
+            locationManager.addTestProvider(
+                provider, false, false, false, false,
+                true, true, true, Criteria.POWER_LOW, Criteria.ACCURACY_FINE
+            );
+            locationManager.setTestProviderEnabled(provider, true);
+            Log.d(TAG, "Registered: " + provider);
         } catch (Exception e) {
-            Log.e(TAG, "Register failed for " + provider + ": " + e.getMessage());
+            // Provider may already be registered — try to enable it anyway
+            try {
+                locationManager.setTestProviderEnabled(provider, true);
+            } catch (Exception ex) {
+                Log.e(TAG, "Register/Enable failed for " + provider + ": " + e.getMessage());
+            }
         }
     }
 

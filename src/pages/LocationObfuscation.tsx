@@ -265,11 +265,21 @@ const LocationObfuscation = () => {
       };
       setLogs([newLog, ...logs]);
 
+      // Push mock location to the device
+      try {
+        await MockLocationProvider.setMockLocation({
+          latitude: newLatitude,
+          longitude: newLongitude,
+        });
+      } catch (error) {
+        showError("Failed to set mock location on device. Make sure Nomadix is set as the mock location app in Developer Options.");
+        setIsObfuscating(false);
+        return;
+      }
+
       // Verify mock location permission on the device
       await verifyMockLocation();
 
-      // In a real app, this would send the configuration to the device
-      // and start the obfuscation process
       setObfuscationActive(true);
       showSuccess("Location obfuscation started successfully!");
     } catch (error) {
