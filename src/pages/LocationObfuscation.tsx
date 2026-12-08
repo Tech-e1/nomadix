@@ -63,9 +63,16 @@ const LocationObfuscation = () => {
     }
   }, [preset]);
 
+  const baseLatRef = useRef<number>(latitude);
+  const baseLngRef = useRef<number>(longitude);
+
+  // Keep refs in sync with state
+  if (latitude !== null) baseLatRef.current = latitude;
+  if (longitude !== null) baseLngRef.current = longitude;
+
   // 15-second test interval: automatically changes location every 15 seconds
   useEffect(() => {
-    if (schedule !== "15s" || !obfuscationActive || !latitude || !longitude) {
+    if (schedule !== "15s" || !obfuscationActive) {
       if (testInterval) {
         clearInterval(testInterval);
         setTestInterval(null);
@@ -82,8 +89,8 @@ const LocationObfuscation = () => {
       const toRadians = (degrees: number) => degrees * (Math.PI / 180);
       const toDegrees = (radians: number) => radians * (180 / Math.PI);
 
-      const lat1 = toRadians(latitude);
-      const lon1 = toRadians(longitude);
+      const lat1 = toRadians(baseLatRef.current);
+      const lon1 = toRadians(baseLngRef.current);
       const angularDistance = randomDistance / earthRadius;
 
       const lat2 = Math.asin(
@@ -107,6 +114,9 @@ const LocationObfuscation = () => {
       setLatitude(lat);
       setLongitude(lng);
       setLocation(`${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+
+      baseLatRef.current = lat;
+      baseLngRef.current = lng;
 
       // Send to device via Capacitor plugin
       try {
@@ -132,7 +142,7 @@ const LocationObfuscation = () => {
       clearInterval(interval);
       setTestInterval(null);
     };
-  }, [schedule, obfuscationActive, latitude, longitude, movement, testInterval]);
+  }, [schedule, obfuscationActive, movement, testInterval]);
 
   // Handle custom location input
   const handleLocationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
