@@ -502,6 +502,20 @@ const LocationObfuscation = () => {
                   <div className="mt-4 p-4 bg-green-900/20 border border-green-500 rounded-lg text-green-100">
                     <p className="font-medium">Obfuscation is active!</p>
                     <p className="text-sm">Your location is being obfuscated on your device.</p>
+                    <Button
+                      onClick={() => {
+                        setObfuscationActive(false);
+                        if (testIntervalRef.current) {
+                          clearInterval(testIntervalRef.current);
+                          testIntervalRef.current = null;
+                        }
+                        showSuccess("Obfuscation stopped.");
+                      }}
+                      className="mt-3 bg-red-600 hover:bg-red-700 text-white"
+                    >
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      Stop Obfuscation
+                    </Button>
                   </div>
                 )}
               </CardContent>
