@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MapPin, Clock, Settings, Download, List, Trash2, Play, CheckCircle, Upload, Search, RefreshCcw, Target } from "lucide-react";
+import { MapPin, Clock, Settings, Download, List, Trash2, Play, CheckCircle, Upload, Search, RefreshCcw, Target, ChevronDown } from "lucide-react";
 import NomadixLogo from "@/components/NomadixLogo";
 import LocationSelector from "@/components/LocationSelector";
 import axios from "axios";
@@ -38,6 +38,11 @@ const LocationObfuscation = () => {
   const [hasMockPermission, setHasMockPermission] = useState<boolean | null>(null);
   const [permissionMessage, setPermissionMessage] = useState<string>("");
   const [realLocation, setRealLocation] = useState<{ latitude: number; longitude: number; accuracy: number; provider: string } | null>(null);
+  const [homeLat, setHomeLat] = useState<string>("");
+  const [homeLng, setHomeLng] = useState<string>("");
+  const [workLat, setWorkLat] = useState<string>("");
+  const [workLng, setWorkLng] = useState<string>("");
+  const [showPresetConfig, setShowPresetConfig] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Persist logs to localStorage so they survive app recalls
@@ -56,10 +61,30 @@ const LocationObfuscation = () => {
     localStorage.setItem("nomadix_logs", JSON.stringify(logs));
   }, [logs]);
 
-  // Predefined presets
+  // Persist custom presets to localStorage
+  useEffect(() => {
+    const saved = localStorage.getItem("nomadix_presets");
+    if (saved) {
+      try {
+        const p = JSON.parse(saved);
+        setHomeLat(String(p.homeLat ?? ""));
+        setHomeLng(String(p.homeLng ?? ""));
+        setWorkLat(String(p.workLat ?? ""));
+        setWorkLng(String(p.workLng ?? ""));
+      } catch (e) {
+        // ignore corrupt data
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("nomadix_presets", JSON.stringify({ homeLat, homeLng, workLat, workLng }));
+  }, [homeLat, homeLng, workLat, workLng]);
+
+  // Build presets from configurable values
   const presets = [
-    { name: "Home", lat: 37.7749, lng: -122.4194 },
-    { name: "Work", lat: 37.3382, lng: -121.8863 },
+    { name: "Home", lat: homeLat ? parseFloat(homeLat) : null, lng: homeLng ? parseFloat(homeLng) : null },
+    { name: "Work", lat: workLat ? parseFloat(workLat) : null, lng: workLng ? parseFloat(workLng) : null },
     { name: "Random", lat: null, lng: null },
   ];
 
@@ -542,6 +567,63 @@ const LocationObfuscation = () => {
                       </Button>
                     </div>
                   </div>
+                </div>
+
+                {/* Configurable Presets */}
+                <div className="space-y-4">
+                  <button
+                    onClick={() => setShowPresetConfig(!showPresetConfig)}
+                    className="flex items-center justify-between w-full p-2 text-left bg-gray-700 border border-gray-600 rounded-md hover:bg-gray-600 text-gray-100 transition"
+                  >
+                    <span className="font-medium">Configure Presets</span>
+                    <ChevronDown className="h-4 w-4" style={{ transform: showPresetConfig ? "rotate(180deg)" : "" }} />
+                  </button>
+                  {showPresetConfig && (
+                    <div className="p-3 bg-gray-800/50 border border-gray-700 rounded-lg space-y-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2">
+                            <Label className="text-gray-300 font-medium">Home</Label>
+                            <span className="text-xs text-gray-500">auto-saved</span>
+                          </div>
+                          <div className="flex gap-2">
+                            <Input
+                              placeholder="lat"
+                              value={homeLat}
+                              onChange={(e) => setHomeLat(e.target.value)}
+                              className="flex-1 bg-gray-700 border-gray-600 text-gray-100 text-sm"
+                            />
+                            <Input
+                              placeholder="lng"
+                              value={homeLng}
+                              onChange={(e) => setHomeLng(e.target.value)}
+                              className="flex-1 bg-gray-700 border-gray-600 text-gray-100 text-sm"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2">
+                            <Label className="text-gray-300 font-medium">Work</Label>
+                            <span className="text-xs text-gray-500">auto-saved</span>
+                          </div>
+                          <div className="flex gap-2">
+                            <Input
+                              placeholder="lat"
+                              value={workLat}
+                              onChange={(e) => setWorkLat(e.target.value)}
+                              className="flex-1 bg-gray-700 border-gray-600 text-gray-100 text-sm"
+                            />
+                            <Input
+                              placeholder="lng"
+                              value={workLng}
+                              onChange={(e) => setWorkLng(e.target.value)}
+                              className="flex-1 bg-gray-700 border-gray-600 text-gray-100 text-sm"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Map */}
