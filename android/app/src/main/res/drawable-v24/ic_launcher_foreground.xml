@@ -3,32 +3,23 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Outer compass circle ring -->
+    <!-- Outer compass ring -->
     <group>
         <path
-            android:pathData="M54,54 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0"
+            android:pathData="M54,54 m-40,0 a40,40 0 1,1 80,0 a40,40 0 1,1 -80,0"
             android:strokeColor="#6366F1"
-            android:strokeWidth="6"
+            android:strokeWidth="5"
             android:fillColor="#00000000"
             android:strokeLineCap="round" />
-        <path
-            android:pathData="M54,54 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0"
-            android:strokeColor="#EC4899"
-            android:strokeWidth="6"
-            android:fillColor="#00000000"
-            android:strokeLineCap="round"
-            android:trimPathStart="0"
-            android:trimPathEnd="0.75"
-            android:trimPathOffset="0.25" />
     </group>
     <!-- Location pin -->
     <group>
         <path
             android:fillColor="#6366F1"
-            android:pathData="M54,30 c-9,0 -16,7 -16,16 s7,28 16,28 16,-28 16,-28 S63,30 54,30Z" />
+            android:pathData="M54,30 c-8,0 -14,6 -14,14 s6,24 14,24 14,-24 14,-24 S62,30 54,30Z" />
         <path
             android:fillColor="#A855F7"
-            android:pathData="M54,40 a6,6 0 1,1 12,0 a6,6 0 1,1 -12,0" />
+            android:pathData="M54,40 a5,5 0 1,1 10,0 a5,5 0 1,1 -10,0" />
     </group>
     <!-- Directional N -->
     <group>
@@ -36,7 +27,7 @@
             android:strokeColor="#6366F1"
             android:strokeWidth="3"
             android:fillColor="#00000000"
-            android:pathData="M54,14 v14" />
+            android:pathData="M54,14 v12" />
         <path
             android:strokeColor="#6366F1"
             android:strokeWidth="3"
