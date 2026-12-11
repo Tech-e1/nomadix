@@ -306,12 +306,19 @@ const LocationObfuscation = () => {
     }
   };
 
-  // Stop obfuscation and confirm real GPS location
+  // Stop obfuscation, clear Android test providers, and confirm real GPS location
   const stopObfuscation = async () => {
     setObfuscationActive(false);
     if (testIntervalRef.current) {
       clearInterval(testIntervalRef.current);
       testIntervalRef.current = null;
+    }
+
+    // Remove test providers from Android system so location returns to real GPS
+    try {
+      await MockLocationProvider.clearMockLocation();
+    } catch (error) {
+      console.warn("Failed to clear mock location from device:", error);
     }
 
     try {
