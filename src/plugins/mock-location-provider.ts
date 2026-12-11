@@ -24,6 +24,7 @@ export interface MockLocationProviderPlugin {
   isLocationEnabled(): Promise<{ enabled: boolean }>;
   isMockLocationApp(): Promise<{ isDefaultMockApp: boolean }>;
   getRealLocation(): Promise<RealLocationResult>;
+  unsetMockLocationApp(): Promise<{ success: boolean; error?: string }>;
 }
 
 export const MockLocationProvider = registerPlugin<MockLocationProviderPlugin>('MockLocationProvider');

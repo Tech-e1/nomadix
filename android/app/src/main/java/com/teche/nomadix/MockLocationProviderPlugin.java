@@ -10,6 +10,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.util.Log;
 
 import com.getcapacitor.JSObject;
@@ -316,5 +317,37 @@ public class MockLocationProviderPlugin extends Plugin {
         JSObject result = new JSObject();
         result.put("isDefaultMockApp", isDefault);
         call.resolve(result);
+    }
+
+    @PluginMethod
+    public void unsetMockLocationApp(PluginCall call) {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                // Requires android.permission.WRITE_SECURE_SETTINGS
+                Settings.Secure.putString(
+                    getContext().getContentResolver(),
+                    Settings.Secure.ALLOW_MOCK_LOCATION,
+                    null
+                );
+                Log.d(TAG, "Unset mock location app");
+                JSObject result = new JSObject();
+                result.put("success", true);
+                call.resolve(result);
+            } else {
+                call.reject("Android version too old");
+            }
+        } catch (SecurityException e) {
+            Log.e(TAG, "Missing WRITE_SECURE_SETTINGS permission: " + e.getMessage());
+            JSObject result = new JSObject();
+            result.put("success", false);
+            result.put("error", "Missing WRITE_SECURE_SETTINGS permission. Grant via: adb shell pm grant com.teche.nomadix android.permission.WRITE_SECURE_SETTINGS");
+            call.resolve(result);
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to unset mock location app: " + e.getMessage());
+            JSObject result = new JSObject();
+            result.put("success", false);
+            result.put("error", e.getMessage());
+            call.resolve(result);
+        }
     }
 }

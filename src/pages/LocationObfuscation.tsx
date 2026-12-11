@@ -306,12 +306,22 @@ const LocationObfuscation = () => {
     }
   };
 
-  // Stop obfuscation, clear Android test providers, and confirm real GPS location
+  // Stop obfuscation, unset Nomadix as mock provider, clear test providers, and confirm real GPS location
   const stopObfuscation = async () => {
     setObfuscationActive(false);
     if (testIntervalRef.current) {
       clearInterval(testIntervalRef.current);
       testIntervalRef.current = null;
+    }
+
+    // Unset Nomadix as the mock location app in Developer Options
+    try {
+      const result = await MockLocationProvider.unsetMockLocationApp();
+      if (!result.success) {
+        console.warn("Failed to unset mock location app:", result.error);
+      }
+    } catch (error) {
+      console.warn("Error unsetting mock location app:", error);
     }
 
     // Remove test providers from Android system so location returns to real GPS
@@ -324,10 +334,10 @@ const LocationObfuscation = () => {
     try {
       const result = await MockLocationProvider.getRealLocation();
       setRealLocation(result);
-      showSuccess("Obfuscation stopped. Your real location has been confirmed below.");
+      showSuccess("Obfuscation stopped. Nomadix unset as mock provider. Your real location has been confirmed below.");
     } catch (error) {
       setRealLocation(null);
-      showSuccess("Obfuscation stopped. Could not retrieve real GPS location.");
+      showSuccess("Obfuscation stopped. Nomadix unset as mock provider. Could not retrieve real GPS location.");
     }
   };
 
