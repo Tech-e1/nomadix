@@ -26,11 +26,9 @@
         <path
             android:fillColor="#6366F1"
             android:pathData="M54,30 c-9,0 -16,7 -16,16 s7,28 16,28 16,-28 16,-28 S63,30 54,30Z" />
-        <circle
-            android:cx="54"
-            android:cy="46"
-            android:r="6"
-            android:fillColor="#A855F7" />
+        <path
+            android:fillColor="#A855F7"
+            android:pathData="M54,40 a6,6 0 1,1 12,0 a6,6 0 1,1 -12,0" />
     </group>
     <!-- Directional N -->
     <group>
