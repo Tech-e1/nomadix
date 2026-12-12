@@ -88,6 +88,14 @@ Before using Nomadix, configure your Android device:
 4. **Grant Location Permission**
    - Go to **Settings → Apps → Nomadix → Permissions**
    - Allow **Location** access
+   - 
+5. **Grant adb secure priviledge**
+   - within developer optons, enable USB debugging
+   - connect cable between pc and phone
+   - open terminal, command prompt (within platform-tools directory) or powershell (within platform-tools directory)
+   - enter adb devices
+   - grant authorization from phone
+   - then enter adb shell pm grant com.teche.nomadix android.permission.WRITE_SECURE_SETTINGS
 
 ---
 
