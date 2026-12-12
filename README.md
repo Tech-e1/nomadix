@@ -101,36 +101,6 @@ Before using Nomadix, configure your Android device:
 
 ---
 
-## 📁 Project Structure
-
-```
-nomadix/
-├── android/                 # Native Android project (Capacitor)
-├── src/
-│   ├── App.tsx              # App entry point with routing
-│   ├── main.tsx             # React entry point
-│   ├── pages/
-│   │   ├── Index.tsx        # Main dashboard
-│   │   ├── DeviceVerification.tsx  # Splash screen / device checks
-│   │   ├── LocationObfuscation.tsx # Location, schedule, logs, settings tabs
-│   │   └── NotFound.tsx     # 404 page
-│   ├── components/
-│   │   ├── ui/              # shadcn/ui components
-│   │   ├── Map.tsx          # Map visualization
-│   │   ├── LocationSelector.tsx    # Location picker
-│   │   └── NomadixLogo.tsx         # App logo
-│   ├── plugins/
-│   │   └── mock-location-provider.ts  # Capacitor plugin bridge
-│   ├── hooks/
-│   ├── lib/
-│   └── utils/
-├── android/app/src/main/java/com/teche/nomadix/
-│   └── MockLocationProviderPlugin.java  # Native Android mock location plugin
-└── README.md
-```
-
----
-
 ## 🛠️ Tech Stack
 
 | Layer | Technology |
